@@ -418,6 +418,8 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       cuisine: null,
       appliance: null,
       maxMinutes: null,
+      course: null,
+      expiringOnly: false,
       missing: 'all',
       search: '',
       limit: 60,

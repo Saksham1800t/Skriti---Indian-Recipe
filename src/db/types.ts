@@ -98,6 +98,10 @@ export interface RankFilters {
   cuisine: string | null;
   appliance: ApplianceTag | null;
   maxMinutes: number | null;
+  /** Course label (Breakfast / Main Course / Snack / Dessert / Side / Beverage) or null for all. */
+  course: string | null;
+  /** Only recipes that use at least one "use soon" pantry item (the Use it up row). */
+  expiringOnly: boolean;
   missing: MissingFilter;
   search: string;
   limit: number;

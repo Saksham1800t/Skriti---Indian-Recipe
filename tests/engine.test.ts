@@ -51,6 +51,8 @@ const base = (over: Partial<RankFilters> = {}): RankFilters => ({
   cuisine: null,
   appliance: null,
   maxMinutes: null,
+  course: null,
+  expiringOnly: false,
   missing: 'all',
   search: '',
   limit: 60,
@@ -188,6 +190,40 @@ test('assumed staples change the missing count (staples are not "missing" when a
   let fewer = 0;
   for (const r of noStaples) if (a.has(r.id) && (a.get(r.id) as number) < r.missing_count) fewer++;
   assert.ok(fewer > 0, 'assuming staples reduces missing counts');
+});
+
+// --------------------------------------------------------------- course strip + "use it up" rows
+test('course filter returns only that course, for every course', async () => {
+  for (const course of ['Breakfast', 'Main Course', 'Snack', 'Dessert', 'Side', 'Beverage']) {
+    const rows = await rankRecipes(db, base({ course, limit: 100 }), stapleIds);
+    assert.ok(rows.length > 0, `${course} has recipes`);
+    assert.ok(rows.every((r) => r.course === course), `${course} filter is strict`);
+  }
+});
+
+test('course + Jain mode + readiness combine', async () => {
+  const rows = await rankRecipes(db, base({ course: 'Main Course', jain: true, missing: '1-2', limit: 100 }), stapleIds);
+  assert.ok(rows.every((r) => r.course === 'Main Course' && r.is_jain === 1 && r.missing_count >= 1 && r.missing_count <= 2));
+});
+
+test('expiringOnly: every result uses a use-soon item; empty without one', async () => {
+  const pantry = ['paneer', 'tomato', 'capsicum', 'butter', 'cashews', 'peas'].map(id);
+  const rows = await rankRecipes(db, base({ pantryIds: pantry, expiringIds: [id('peas')], expiringOnly: true, limit: 100 }), stapleIds);
+  assert.ok(rows.length > 0 && rows.every((r) => r.expiring_boost_score >= 1));
+  const none = await rankRecipes(db, base({ pantryIds: pantry, expiringIds: [], expiringOnly: true }), stapleIds);
+  assert.equal(none.length, 0);
+});
+
+test('every home section has results for a typical pantry (so no row is empty by accident)', async () => {
+  const pantry = ['paneer', 'tomato', 'capsicum', 'butter', 'cashews', 'onion', 'garlic', 'rice', 'curd', 'peas'].map(id);
+  const sections: Partial<RankFilters>[] = [
+    { missing: '0' }, { missing: '1-2' }, { maxMinutes: 15 }, { appliance: 'one-pot' }, { appliance: 'tiffin' },
+    { jain: true }, { vrat: true }, { cuisine: 'North Indian' }, { cuisine: 'South Indian' }, { cuisine: 'Indo-Chinese' }, {},
+  ];
+  for (const s of sections) {
+    const rows = await rankRecipes(db, base({ pantryIds: pantry, ...s, limit: 10 }), stapleIds);
+    assert.ok(rows.length > 0, `section ${JSON.stringify(s)} is non-empty`);
+  }
 });
 
 // --------------------------------------------------------------- "Add 1 item" insight

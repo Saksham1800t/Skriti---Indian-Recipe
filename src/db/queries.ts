@@ -82,6 +82,10 @@ function recipeFilterClause(f: RankFilters, params: Record<string, string | numb
     where.push('r.appliance_tags LIKE $appliance');
     params.$appliance = `%"${f.appliance}"%`;
   }
+  if (f.course) {
+    where.push('r.course = $course');
+    params.$course = f.course;
+  }
   if (f.maxMinutes) {
     where.push('r.prep_cook_mins <= $maxmins');
     params.$maxmins = f.maxMinutes;
@@ -115,6 +119,7 @@ function compileRank(f: RankFilters, stapleIds: number[]): Compiled {
     else if (f.missing === '1-2') readiness = `${missing} BETWEEN 1 AND 2`;
   }
   // With an empty pantry there is nothing to match: show curated + quick recipes first.
+  if (f.expiringOnly) readiness += ' AND COALESCE(h.expiring_boost, 0) > 0';
   const order =
     f.pantryIds.length > 0
       ? `expiring_boost_score DESC, missing_count ASC, matched_count DESC, r.prep_cook_mins ASC, r.id ASC`
@@ -166,7 +171,7 @@ export async function rankRecipes(db: SQLiteDatabase, f: RankFilters, stapleIds:
 /** Count of dishes cookable right now (0 missing) - feeds the odometer. Ignores cuisine/appliance/search filters. */
 export async function countReady(db: SQLiteDatabase, f: RankFilters, stapleIds: number[]): Promise<{ ready: number; almost: number }> {
   if (f.pantryIds.length === 0) return { ready: 0, almost: 0 };
-  const base: RankFilters = { ...f, cuisine: null, appliance: null, maxMinutes: null, search: '' };
+  const base: RankFilters = { ...f, cuisine: null, appliance: null, maxMinutes: null, course: null, expiringOnly: false, search: '' };
   const params: Record<string, string | number> = {
     $pantry: JSON.stringify(f.pantryIds),
     $assumed: JSON.stringify(f.assumedIds),
@@ -196,7 +201,7 @@ SELECT SUM(m <= 0) AS ready, SUM(m BETWEEN 1 AND 2) AS almost FROM (
  */
 export async function bestUnlockIngredient(db: SQLiteDatabase, f: RankFilters, stapleIds: number[]): Promise<UnlockSuggestion | null> {
   if (f.pantryIds.length === 0) return null;
-  const base: RankFilters = { ...f, cuisine: null, appliance: null, maxMinutes: null, search: '' };
+  const base: RankFilters = { ...f, cuisine: null, appliance: null, maxMinutes: null, course: null, expiringOnly: false, search: '' };
   const params: Record<string, string | number> = {
     $pantry: JSON.stringify(f.pantryIds),
     $assumed: JSON.stringify(f.assumedIds),

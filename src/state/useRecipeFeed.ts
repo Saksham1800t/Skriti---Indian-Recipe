@@ -5,7 +5,7 @@ import { bestUnlockIngredient, countReady, rankRecipes } from '@/db/queries';
 import type { RankFilters, RankedRecipe, UnlockSuggestion } from '@/db/types';
 
 /** Re-runs the deterministic ranking query whenever filters, pantry or dietary mode change (debounced 60ms). */
-export function useRecipeFeed(overrides: Partial<RankFilters>) {
+export function useRecipeFeed(overrides: Partial<RankFilters>, enabled = true) {
   const db = useSQLiteContext();
   const { ready, baseFilters, stapleIds, version } = useApp();
   const [rows, setRows] = useState<RankedRecipe[]>([]);
@@ -15,7 +15,7 @@ export function useRecipeFeed(overrides: Partial<RankFilters>) {
   const key = JSON.stringify(overrides);
 
   useEffect(() => {
-    if (!ready) return;
+    if (!ready || !enabled) return;
     const my = ++seq.current;
     setLoading(true);
     const t = setTimeout(async () => {
@@ -30,7 +30,7 @@ export function useRecipeFeed(overrides: Partial<RankFilters>) {
     }, 60);
     return () => clearTimeout(t);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [db, ready, baseFilters, stapleIds, version, key]);
+  }, [db, ready, enabled, baseFilters, stapleIds, version, key]);
 
   return { rows, loading, ms };
 }
