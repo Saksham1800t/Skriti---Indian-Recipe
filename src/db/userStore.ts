@@ -1,0 +1,239 @@
+/** Local persistence for pantry, expiring flags, excludes, settings, saved, grocery, planner and journal. */
+import type { SQLiteDatabase } from 'expo-sqlite';
+import type { GroceryRow, Ingredient, JournalRow, SavedRow } from './types';
+
+const now = () => Date.now();
+
+/**
+ * All transactional writes run through one queue. The UI fires several writes at once (e.g. loading a
+ * pantry preset), and expo-sqlite transactions on a single connection must never overlap
+ * ("cannot start a transaction within a transaction").
+ */
+let writeChain: Promise<unknown> = Promise.resolve();
+function serial<T>(fn: () => Promise<T>): Promise<T> {
+  const run = writeChain.then(fn, fn);
+  writeChain = run.catch(() => undefined);
+  return run;
+}
+
+// ---------------------------------------------------------------- settings
+export async function loadSettings(db: SQLiteDatabase): Promise<Record<string, string>> {
+  const rows = await db.getAllAsync<{ key: string; value: string }>('SELECT key, value FROM user_settings');
+  return Object.fromEntries(rows.map((r) => [r.key, r.value]));
+}
+
+export async function setSetting(db: SQLiteDatabase, key: string, value: string): Promise<void> {
+  await db.runAsync('INSERT INTO user_settings(key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value', [key, value]);
+}
+
+// ---------------------------------------------------------------- pantry
+export async function loadPantry(db: SQLiteDatabase): Promise<{ ids: number[]; expiring: number[] }> {
+  const rows = await db.getAllAsync<{ ingredient_id: number; is_expiring: number }>('SELECT ingredient_id, is_expiring FROM user_pantry ORDER BY added_at');
+  return { ids: rows.map((r) => r.ingredient_id), expiring: rows.filter((r) => r.is_expiring).map((r) => r.ingredient_id) };
+}
+
+export async function addPantry(db: SQLiteDatabase, ids: number[]): Promise<void> {
+  await serial(() =>
+    db.withTransactionAsync(async () => {
+    for (const id of ids) {
+      await db.runAsync('INSERT OR IGNORE INTO user_pantry(ingredient_id, is_expiring, added_at) VALUES (?, 0, ?)', [id, now()]);
+    }
+    }),
+  );
+}
+
+export async function removePantry(db: SQLiteDatabase, ids: number[]): Promise<void> {
+  await serial(() =>
+    db.withTransactionAsync(async () => {
+    for (const id of ids) await db.runAsync('DELETE FROM user_pantry WHERE ingredient_id = ?', [id]);
+    }),
+  );
+}
+
+export async function replacePantry(db: SQLiteDatabase, ids: number[], expiringId?: number): Promise<void> {
+  await serial(() =>
+    db.withTransactionAsync(async () => {
+    await db.runAsync('DELETE FROM user_pantry');
+    for (const id of ids) {
+      await db.runAsync('INSERT INTO user_pantry(ingredient_id, is_expiring, added_at) VALUES (?, ?, ?)', [id, id === expiringId ? 1 : 0, now()]);
+    }
+    }),
+  );
+}
+
+export async function setExpiring(db: SQLiteDatabase, id: number, expiring: boolean): Promise<void> {
+  await db.runAsync('UPDATE user_pantry SET is_expiring = ? WHERE ingredient_id = ?', [expiring ? 1 : 0, id]);
+}
+
+// ---------------------------------------------------------------- excludes
+export async function loadExcluded(db: SQLiteDatabase): Promise<number[]> {
+  const rows = await db.getAllAsync<{ ingredient_id: number }>('SELECT ingredient_id FROM user_excluded_ingredients');
+  return rows.map((r) => r.ingredient_id);
+}
+
+export async function addExcluded(db: SQLiteDatabase, id: number): Promise<void> {
+  await db.runAsync('INSERT OR IGNORE INTO user_excluded_ingredients(ingredient_id) VALUES (?)', [id]);
+}
+
+export async function removeExcluded(db: SQLiteDatabase, ids: number[]): Promise<void> {
+  await serial(() =>
+    db.withTransactionAsync(async () => {
+    for (const id of ids) await db.runAsync('DELETE FROM user_excluded_ingredients WHERE ingredient_id = ?', [id]);
+    }),
+  );
+}
+
+// ---------------------------------------------------------------- saved
+export async function loadSaved(db: SQLiteDatabase): Promise<SavedRow[]> {
+  return db.getAllAsync<SavedRow>('SELECT * FROM saved_recipes ORDER BY saved_at DESC');
+}
+
+export async function saveRecipe(db: SQLiteDatabase, id: number, folder = 'All Saved'): Promise<void> {
+  await db.runAsync('INSERT OR IGNORE INTO saved_recipes(recipe_id, folder_name, saved_at) VALUES (?, ?, ?)', [id, folder, now()]);
+}
+
+export async function unsaveRecipe(db: SQLiteDatabase, id: number): Promise<void> {
+  await db.runAsync('DELETE FROM saved_recipes WHERE recipe_id = ?', [id]);
+}
+
+export async function setSavedNote(db: SQLiteDatabase, id: number, note: string): Promise<void> {
+  await db.runAsync('UPDATE saved_recipes SET personal_note = ? WHERE recipe_id = ?', [note, id]);
+}
+
+export async function setSavedFolder(db: SQLiteDatabase, id: number, folder: string): Promise<void> {
+  await db.runAsync('UPDATE saved_recipes SET folder_name = ? WHERE recipe_id = ?', [folder, id]);
+}
+
+// ---------------------------------------------------------------- grocery
+export const AISLES = ['Produce', 'Dairy & Paneer', 'Meat & Eggs', 'Spices & Pantry'] as const;
+export type Aisle = (typeof AISLES)[number];
+
+const PRODUCE_FRUITS = new Set(['banana', 'mango', 'apple', 'orange', 'pineapple', 'berries', 'pomegranate', 'papaya', 'grapes', 'avocado', 'coconut']);
+
+export function aisleFor(ing: Pick<Ingredient, 'category' | 'canonical_name'>): Aisle {
+  switch (ing.category) {
+    case 'Vegetables':
+    case 'Aromatics & Roots':
+      return 'Produce';
+    case 'Dairy & Paneer':
+      return 'Dairy & Paneer';
+    case 'Meat, Fish & Eggs':
+      return 'Meat & Eggs';
+    case 'Fruits & Nuts':
+      return PRODUCE_FRUITS.has(ing.canonical_name) ? 'Produce' : 'Spices & Pantry';
+    default:
+      return 'Spices & Pantry';
+  }
+}
+
+export async function loadGrocery(db: SQLiteDatabase): Promise<GroceryRow[]> {
+  return db.getAllAsync<GroceryRow>('SELECT * FROM grocery_items ORDER BY checked ASC, id ASC');
+}
+
+/** Adds items, skipping labels already on the (unchecked) list. Returns how many were added. */
+export async function addGrocery(db: SQLiteDatabase, items: { label: string; aisle: string }[]): Promise<number> {
+  let added = 0;
+  await serial(() =>
+    db.withTransactionAsync(async () => {
+    for (const it of items) {
+      const dup = await db.getFirstAsync<{ id: number }>('SELECT id FROM grocery_items WHERE lower(label) = lower(?) AND checked = 0', [it.label]);
+      if (!dup) {
+        await db.runAsync('INSERT INTO grocery_items(label, aisle, checked) VALUES (?, ?, 0)', [it.label, it.aisle]);
+        added++;
+      }
+    }
+    }),
+  );
+  return added;
+}
+
+export async function toggleGrocery(db: SQLiteDatabase, id: number, checked: boolean): Promise<void> {
+  await db.runAsync('UPDATE grocery_items SET checked = ? WHERE id = ?', [checked ? 1 : 0, id]);
+}
+
+export async function clearCheckedGrocery(db: SQLiteDatabase): Promise<void> {
+  await db.runAsync('DELETE FROM grocery_items WHERE checked = 1');
+}
+
+export async function removeGrocery(db: SQLiteDatabase, id: number): Promise<void> {
+  await db.runAsync('DELETE FROM grocery_items WHERE id = ?', [id]);
+}
+
+// ---------------------------------------------------------------- meal plan
+export const DAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'] as const;
+export const MEALS = ['Lunch', 'Dinner'] as const;
+export type Day = (typeof DAYS)[number];
+export type Meal = (typeof MEALS)[number];
+export const slotKey = (day: Day, meal: Meal) => `${day}-${meal}`;
+
+export async function loadPlan(db: SQLiteDatabase): Promise<Record<string, number>> {
+  const rows = await db.getAllAsync<{ day_slot: string; recipe_id: number }>('SELECT day_slot, recipe_id FROM meal_plan');
+  return Object.fromEntries(rows.map((r) => [r.day_slot, r.recipe_id]));
+}
+
+export async function setPlanSlot(db: SQLiteDatabase, slot: string, recipeId: number | null): Promise<void> {
+  if (recipeId == null) await db.runAsync('DELETE FROM meal_plan WHERE day_slot = ?', [slot]);
+  else await db.runAsync('INSERT INTO meal_plan(day_slot, recipe_id) VALUES (?, ?) ON CONFLICT(day_slot) DO UPDATE SET recipe_id = excluded.recipe_id', [slot, recipeId]);
+}
+
+// ---------------------------------------------------------------- cooked journal
+export async function loadJournal(db: SQLiteDatabase): Promise<JournalRow[]> {
+  return db.getAllAsync<JournalRow>('SELECT * FROM cooked_journal ORDER BY cooked_at DESC');
+}
+
+export async function addJournalEntry(
+  db: SQLiteDatabase,
+  e: Omit<JournalRow, 'id' | 'cooked_at'>,
+): Promise<void> {
+  await db.runAsync(
+    'INSERT INTO cooked_journal(recipe_id, recipe_title, cuisine, photo_uri, rating, rescued_count, saved_inr, cooked_at) VALUES (?,?,?,?,?,?,?,?)',
+    [e.recipe_id, e.recipe_title, e.cuisine, e.photo_uri, e.rating, e.rescued_count, e.saved_inr, now()],
+  );
+}
+
+export async function journalTotals(db: SQLiteDatabase): Promise<{ cooked: number; rescued: number; saved: number }> {
+  const r = await db.getFirstAsync<{ cooked: number; rescued: number | null; saved: number | null }>(
+    'SELECT COUNT(*) AS cooked, SUM(rescued_count) AS rescued, SUM(saved_inr) AS saved FROM cooked_journal',
+  );
+  return { cooked: r?.cooked ?? 0, rescued: r?.rescued ?? 0, saved: r?.saved ?? 0 };
+}
+
+// ---------------------------------------------------------------- custom (family) recipes
+export interface CustomRecipeInput {
+  title: string;
+  cuisine: string;
+  minutes: number;
+  servings: number;
+  steps: string[];
+  ingredientIds: number[];
+}
+
+/** Stores a family recipe as a first-class recipe so the same matching engine ranks it. */
+export async function createCustomRecipe(db: SQLiteDatabase, input: CustomRecipeInput, ingredients: Ingredient[], stapleIds: number[]): Promise<number> {
+  const picked = ingredients.filter((i) => input.ingredientIds.includes(i.id));
+  const jain = picked.every((i) => i.is_jain_safe) ? 1 : 0;
+  const vrat = picked.length > 0 && picked.every((i) => i.is_vrat_safe) ? 1 : 0;
+  const nonveg = picked.some((i) => i.category === 'Meat, Fish & Eggs' && i.canonical_name !== 'egg');
+  const egg = picked.some((i) => i.canonical_name === 'egg');
+  const diet = nonveg ? 'non-veg' : egg ? 'egg' : 'veg';
+  const steps = input.steps.map((text, i) => ({ step: i + 1, text, timer_secs: null }));
+  let mask = 0;
+  stapleIds.forEach((id, bit) => {
+    if (input.ingredientIds.includes(id)) mask |= 1 << bit;
+  });
+  let newId = 0;
+  await serial(() =>
+    db.withTransactionAsync(async () => {
+    const res = await db.runAsync(
+      `INSERT INTO recipes(title, cuisine, course, diet_type, is_jain, is_vrat, prep_cook_mins, servings, appliance_tags, instructions_json, source, ingredient_count, staple_mask)
+       VALUES (?, ?, 'Main Course', ?, ?, ?, ?, ?, '[]', ?, 'family', ?, ?)`,
+      [input.title, input.cuisine, diet, jain, vrat, input.minutes, input.servings, JSON.stringify(steps), picked.length, mask],
+    );
+    newId = res.lastInsertRowId;
+    for (const ing of picked) {
+      await db.runAsync('INSERT INTO recipe_ingredients(recipe_id, ingredient_id, quantity_num, unit, raw_label) VALUES (?, ?, NULL, NULL, ?)', [newId, ing.id, ing.display_name]);
+    }
+    }),
+  );
+  return newId;
+}

@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <title>Skriti logo mark</title>
+  <!-- Squircle background: warm terracotta -->
+  <rect id="bg" x="0" y="0" width="1024" height="1024" rx="232" fill="#9C4221"/>
+  <!-- Glyph: kadhai + saffron flame + Jain leaf. Extracted by scripts/generate_brand_assets.py -->
+  <g id="glyph">
+    <!-- Saffron flame (outer) -->
+    <path d="M512 176C566 290 700 346 700 488C700 548 656 584 600 588L424 588C368 584 324 548 324 488C324 346 458 290 512 176Z" fill="#F5E2A7"/>
+    <!-- Flame core (deeper saffron) -->
+    <path d="M512 326C544 392 608 424 608 492C608 534 566 562 512 562C458 562 416 534 416 492C416 424 480 392 512 326Z" fill="#E7B84B"/>
+    <!-- Jain leaf: pure vegetarian & Jain adaptability -->
+    <path d="M708 292C802 282 866 334 866 424C782 436 716 392 708 292Z" fill="#81C995"/>
+    <path d="M722 316C770 356 810 386 846 410" stroke="#1B6D38" stroke-width="12" stroke-linecap="round" fill="none"/>
+    <path d="M690 478C700 428 706 372 712 322" stroke="#81C995" stroke-width="14" stroke-linecap="round" fill="none"/>
+    <!-- Kadhai handles -->
+    <rect x="112" y="590" width="112" height="40" rx="20" fill="#FFF8F6"/>
+    <rect x="800" y="590" width="112" height="40" rx="20" fill="#FFF8F6"/>
+    <!-- Kadhai bowl -->
+    <path d="M196 604H828C828 772 700 870 512 870C324 870 196 772 196 604Z" fill="#FFF8F6"/>
+    <!-- Kadhai rim -->
+    <rect x="176" y="574" width="672" height="52" rx="26" fill="#F0DFD9"/>
+    <!-- Bowl shine -->
+    <path d="M286 668C296 736 352 786 420 806" stroke="#D8C2BC" stroke-width="14" stroke-linecap="round" fill="none"/>
+  </g>
+</svg>

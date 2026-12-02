@@ -1,0 +1,64 @@
+{
+  "expo": {
+    "name": "Skriti",
+    "slug": "skriti",
+    "scheme": "skriti",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/images/icon.png",
+    "userInterfaceStyle": "light",
+    "backgroundColor": "#FFF8F6",
+    "ios": {
+      "supportsTablet": false,
+      "bundleIdentifier": "in.skriti.recipefinder"
+    },
+    "android": {
+      "package": "in.skriti.recipefinder",
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/images/adaptive-icon.png",
+        "backgroundColor": "#9C4221"
+      },
+      "predictiveBackGestureEnabled": false
+    },
+    "web": {
+      "favicon": "./assets/images/favicon.png"
+    },
+    "plugins": [
+      "expo-router",
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/images/splash-icon.png",
+          "imageWidth": 220,
+          "backgroundColor": "#FFF8F6"
+        }
+      ],
+      "expo-sqlite",
+      "expo-font",
+      [
+        "expo-speech-recognition",
+        {
+          "microphonePermission": "Skriti listens only while you tap the mic, to add pantry ingredients by voice.",
+          "speechRecognitionPermission": "Skriti uses on-device speech recognition to turn your spoken ingredients into pantry items.",
+          "androidSpeechServicePackages": ["com.google.android.googlequicksearchbox"]
+        }
+      ],
+      [
+        "expo-notifications",
+        {
+          "color": "#9C4221"
+        }
+      ],
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Skriti uses your photos for your Cooked It! journal.",
+          "cameraPermission": "Skriti uses the camera to photograph dishes for your Cooked It! journal."
+        }
+      ]
+    ],
+    "experiments": {
+      "typedRoutes": true
+    }
+  }
+}

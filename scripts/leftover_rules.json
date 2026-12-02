@@ -1,0 +1,21 @@
+{
+  "_comment": "Deterministic leftover-chain ideas. The first rule whose 'title_any' words appear in the recipe title wins. 'target' words are used to link to a real follow-up recipe if one exists in the database.",
+  "rules": [
+    {"title_any": ["fried rice", "pulao", "biryani", "lemon rice", "jeera rice", "khichdi"], "idea": "Pan-toss leftover rice with veggies and soy sauce for Veg Fried Rice", "target": ["fried", "rice"]},
+    {"title_any": ["dal", "sambar", "rasam"], "idea": "Knead leftover dal into atta for soft Dal Parathas", "target": ["dal", "paratha"]},
+    {"title_any": ["paneer"], "idea": "Stuff leftover paneer gravy or bhurji into a toasted roti wrap", "target": ["paneer", "roll"]},
+    {"title_any": ["aloo", "potato", "sabzi", "bhaji"], "idea": "Use leftover dry sabzi as the filling for a grilled sandwich or kathi roll", "target": ["sandwich"]},
+    {"title_any": ["pasta", "macaroni", "spaghetti", "noodles"], "idea": "Top leftover pasta with cheese and tawa-toast it for Pasta Au Gratin", "target": ["pasta"]},
+    {"title_any": ["roti", "chapati", "paratha", "naan"], "idea": "Tear leftover rotis into Roti Upma with a mustard tadka", "target": ["upma"]},
+    {"title_any": ["curry", "gravy", "makhani", "korma", "kadai"], "idea": "Thin leftover gravy with stock and a splash of cream for a quick soup, or toss it with pasta", "target": ["pasta"]},
+    {"title_any": ["idli"], "idea": "Cube leftover idli and toss with a tempering for Idli Upma", "target": ["idli"]},
+    {"title_any": ["dosa", "uttapam"], "idea": "Fill leftover dosa with masala for a rolled Dosa Wrap", "target": ["dosa"]},
+    {"title_any": ["dhokla", "khaman"], "idea": "Crumble leftover dhokla with a tadka and sev for Sev Khamani", "target": ["khamani"]},
+    {"title_any": ["pizza", "quesadilla", "taco", "burrito"], "idea": "Chop leftover filling and stuff it into a pita or wrap", "target": ["wrap"]},
+    {"title_any": ["soup"], "idea": "Reduce leftover soup into a sauce for rice or noodles", "target": ["noodles"]},
+    {"title_any": ["chicken"], "idea": "Shred leftover chicken into a wrap or sandwich filling", "target": ["chicken", "sandwich"]},
+    {"title_any": ["egg"], "idea": "Chop leftover egg curry into a spicy egg sandwich", "target": ["sandwich"]},
+    {"title_any": ["halwa", "kheer", "payasam", "pudding"], "idea": "Layer leftover halwa or kheer into a parfait with fruit and nuts", "target": []},
+    {"title_any": ["salad", "raita"], "idea": "Blend leftover raita or salad veggies into a chilled dip", "target": []}
+  ]
+}

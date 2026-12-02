@@ -1,0 +1,22 @@
+{
+  "_comment": "Deterministic Jain swap map. Shown as a callout on non-Jain recipes and as a reference table in Settings. 'from' is a canonical ingredient key from aliases.json.",
+  "swaps": [
+    {"from": "potato", "to": "raw_banana", "text": "Swap potato for raw banana (kachcha kela) cubes - same bite, no root.", "note": "Soak raw banana in salted water for 5 minutes to stop browning."},
+    {"from": "sweet_potato", "to": "raw_banana", "text": "Swap sweet potato for raw banana or red pumpkin (kaddu).", "note": "Add a pinch of jaggery for the sweetness."},
+    {"from": "onion", "to": "tomato", "text": "Omit onion; build the base with tomato, hing and a cumin tempering.", "note": "Cabbage or cashew paste adds body to gravies."},
+    {"from": "spring_onion", "to": "cabbage", "text": "Replace spring onion with finely shredded cabbage and coriander stems.", "note": null},
+    {"from": "garlic", "to": "hing", "text": "Omit garlic; temper with a pinch of hing (asafoetida) and cumin.", "note": "Hing gives the savoury allium note."},
+    {"from": "ginger", "to": "black_pepper", "text": "Omit ginger; use a pinch of black pepper or ajwain for warmth.", "note": "Lemon juice at the end brightens the dish."},
+    {"from": "carrot", "to": "pumpkin", "text": "Replace carrot with red pumpkin, capsicum or bottle gourd (lauki).", "note": null},
+    {"from": "beetroot", "to": "tomato", "text": "Replace beetroot with tomato puree for colour, or skip it.", "note": null},
+    {"from": "radish", "to": "cucumber", "text": "Replace radish with cucumber for crunch (raw dishes) or lauki (cooked).", "note": null},
+    {"from": "turnip", "to": "lauki", "text": "Replace turnip with bottle gourd (lauki) or raw banana.", "note": null},
+    {"from": "yam", "to": "raw_banana", "text": "Replace yam / arbi with raw banana or raw plantain.", "note": null},
+    {"from": "mushroom", "to": "paneer", "text": "Replace mushroom with paneer cubes or baby corn.", "note": null},
+    {"from": "honey", "to": "jaggery", "text": "Replace honey with jaggery syrup or sugar syrup.", "note": null},
+    {"from": "vinegar", "to": "lemon", "text": "Replace vinegar with fresh lemon juice (use slightly less).", "note": null},
+    {"from": "yeast", "to": "baking_powder", "text": "Replace yeast with curd + baking soda / Eno for a quick rise.", "note": null},
+    {"from": "egg", "to": "besan", "text": "Replace egg with a besan-curd batter, or in baking add 3 tbsp curd.", "note": null},
+    {"from": "mayonnaise", "to": "curd", "text": "Replace mayonnaise with hung curd + a little cream (or use eggless Jain mayo).", "note": null}
+  ]
+}

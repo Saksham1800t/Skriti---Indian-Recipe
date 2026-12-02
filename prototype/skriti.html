@@ -1,0 +1,3738 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Skriti — Indian Recipe Finder</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet" />
+
+  <style>
+    /* =======================================================================
+       MATERIAL DESIGN 3 (M3) WARM TERRACOTTA / SAFFRON TONAL COLOR SYSTEM
+       ======================================================================= */
+    :root {
+      --md-sys-color-primary: #9C4221;
+      --md-sys-color-on-primary: #FFFFFF;
+      --md-sys-color-primary-container: #FFDBCF;
+      --md-sys-color-on-primary-container: #380D00;
+
+      --md-sys-color-secondary: #77574D;
+      --md-sys-color-on-secondary: #FFFFFF;
+      --md-sys-color-secondary-container: #FFDBCF;
+      --md-sys-color-on-secondary-container: #2C150E;
+
+      --md-sys-color-tertiary: #6B5E2F;
+      --md-sys-color-on-tertiary: #FFFFFF;
+      --md-sys-color-tertiary-container: #F5E2A7;
+      --md-sys-color-on-tertiary-container: #231B00;
+
+      --md-sys-color-jain: #1B6D38;
+      --md-sys-color-jain-container: #B9F3C4;
+      --md-sys-color-on-jain-container: #00210B;
+
+      --md-sys-color-error: #BA1A1A;
+      --md-sys-color-error-container: #FFDAD6;
+      --md-sys-color-on-error-container: #410002;
+
+      --md-sys-color-surface: #FFF8F6;
+      --md-sys-color-on-surface: #231917;
+      --md-sys-color-on-surface-variant: #53433F;
+      --md-sys-color-surface-container-lowest: #FFFFFF;
+      --md-sys-color-surface-container-low: #FFF1EC;
+      --md-sys-color-surface-container: #FCEAE4;
+      --md-sys-color-surface-container-high: #F6E4DE;
+      --md-sys-color-surface-container-highest: #F0DFD9;
+
+      --md-sys-color-outline: #85736E;
+      --md-sys-color-outline-variant: #D8C2BC;
+
+      /* M3 Emphasized Motion Tokens */
+      --md-sys-motion-easing-emphasized: cubic-bezier(0.2, 0.0, 0, 1.0);
+      --md-sys-motion-easing-emphasized-decelerate: cubic-bezier(0.05, 0.7, 0.1, 1.0);
+    }
+
+    body {
+      background: radial-gradient(circle at top, #F5EAE5 0%, #E7D8D1 100%);
+      color: var(--md-sys-color-on-surface);
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .font-display {
+      font-family: 'Fraunces', Georgia, serif;
+    }
+
+    /* =======================================================================
+       GOOGLE MATERIAL SYMBOLS ROUNDED (FOR UI CONTROLS & NAVIGATION)
+       ======================================================================= */
+    .ms {
+      font-family: 'Material Symbols Rounded';
+      font-weight: normal;
+      font-style: normal;
+      font-size: 20px;
+      width: 1em;
+      height: 1em;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      line-height: 1;
+      letter-spacing: normal;
+      text-transform: none;
+      white-space: nowrap;
+      word-wrap: normal;
+      direction: ltr;
+      -webkit-font-smoothing: antialiased;
+      user-select: none;
+      flex-shrink: 0;
+      transition: font-variation-settings 0.25s var(--md-sys-motion-easing-emphasized),
+                  transform 0.25s var(--md-sys-motion-easing-emphasized);
+    }
+
+    .ms-xs { font-size: 14px; }
+    .ms-sm { font-size: 18px; }
+    .ms-md { font-size: 20px; }
+    .ms-lg { font-size: 24px; }
+    .ms-xl { font-size: 32px; }
+
+    .ms-outline { font-variation-settings: 'FILL' 0, 'wght' 450, 'GRAD' 0, 'opsz' 24; }
+    .ms-fill    { font-variation-settings: 'FILL' 1, 'wght' 550, 'GRAD' 0, 'opsz' 24; }
+
+    /* =======================================================================
+       FLAT VECTOR FOOD SVG SIZING (IDENTICAL ON ANDROID & IOS)
+       ======================================================================= */
+    .food-svg {
+      display: inline-block;
+      flex-shrink: 0;
+      vertical-align: middle;
+    }
+
+    /* M3 Tonal Surface & Component Utilities */
+    .m3-surface { background-color: var(--md-sys-color-surface); }
+    .m3-surface-lowest { background-color: var(--md-sys-color-surface-container-lowest); }
+    .m3-surface-low { background-color: var(--md-sys-color-surface-container-low); }
+    .m3-surface-container { background-color: var(--md-sys-color-surface-container); }
+    .m3-surface-high { background-color: var(--md-sys-color-surface-container-high); }
+    .m3-surface-highest { background-color: var(--md-sys-color-surface-container-highest); }
+
+    .m3-primary { background-color: var(--md-sys-color-primary); color: var(--md-sys-color-on-primary); }
+    .m3-primary-container { background-color: var(--md-sys-color-primary-container); color: var(--md-sys-color-on-primary-container); }
+    .m3-secondary-container { background-color: var(--md-sys-color-secondary-container); color: var(--md-sys-color-on-secondary-container); }
+    .m3-tertiary-container { background-color: var(--md-sys-color-tertiary-container); color: var(--md-sys-color-on-tertiary-container); }
+    .m3-jain-container { background-color: var(--md-sys-color-jain-container); color: var(--md-sys-color-on-jain-container); }
+
+    .m3-border { border-color: var(--md-sys-color-outline-variant); }
+    .m3-text-primary { color: var(--md-sys-color-primary); }
+    .m3-text-variant { color: var(--md-sys-color-on-surface-variant); }
+
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    /* =======================================================================
+       M3 INTERACTIVE STATE LAYER & RADIAL RIPPLE ENGINE
+       ======================================================================= */
+    .m3-state {
+      position: relative;
+      overflow: hidden;
+      transition: transform 0.2s var(--md-sys-motion-easing-emphasized),
+                  background-color 0.22s var(--md-sys-motion-easing-emphasized),
+                  border-color 0.22s var(--md-sys-motion-easing-emphasized);
+    }
+    .m3-state::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background-color: currentColor;
+      opacity: 0;
+      transition: opacity 0.2s ease;
+      pointer-events: none;
+    }
+    .m3-state:hover::after { opacity: 0.08; }
+    .m3-state:active::after { opacity: 0.14; }
+    .m3-pressable:active { transform: scale(0.97); }
+
+    @keyframes m3RippleExpand {
+      0%   { transform: scale(0); opacity: 0.24; }
+      100% { transform: scale(2.6); opacity: 0; }
+    }
+    .m3-ripple-wave {
+      position: absolute;
+      border-radius: 9999px;
+      background-color: currentColor;
+      pointer-events: none;
+      transform: scale(0);
+      animation: m3RippleExpand 0.55s var(--md-sys-motion-easing-emphasized-decelerate) forwards;
+    }
+
+    /* =======================================================================
+       M3 SWITCH (52dp x 32dp, 16dp -> 24dp -> 28dp MORPHING THUMB + ICON)
+       ======================================================================= */
+    .m3-switch {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      width: 52px;
+      height: 32px;
+      border-radius: 9999px;
+      border: 2px solid var(--md-sys-color-outline);
+      background-color: var(--md-sys-color-surface-container-highest);
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: background-color 0.26s var(--md-sys-motion-easing-emphasized),
+                  border-color 0.26s var(--md-sys-motion-easing-emphasized);
+    }
+    .m3-switch[data-checked="true"] {
+      background-color: var(--md-sys-color-primary);
+      border-color: var(--md-sys-color-primary);
+    }
+    .m3-switch[data-checked="true"][data-variant="jain"] {
+      background-color: var(--md-sys-color-jain);
+      border-color: var(--md-sys-color-jain);
+    }
+    .m3-switch[data-checked="true"][data-variant="vrat"] {
+      background-color: var(--md-sys-color-tertiary);
+      border-color: var(--md-sys-color-tertiary);
+    }
+    .m3-switch-thumb {
+      position: absolute;
+      left: 6px;
+      width: 16px;
+      height: 16px;
+      border-radius: 9999px;
+      background-color: var(--md-sys-color-outline);
+      color: var(--md-sys-color-surface);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: width 0.22s var(--md-sys-motion-easing-emphasized),
+                  height 0.22s var(--md-sys-motion-easing-emphasized),
+                  left 0.28s var(--md-sys-motion-easing-emphasized),
+                  background-color 0.22s var(--md-sys-motion-easing-emphasized);
+    }
+    .m3-switch:active .m3-switch-thumb { width: 28px; height: 28px; left: 0px; }
+    .m3-switch[data-checked="true"] .m3-switch-thumb {
+      left: 22px;
+      width: 24px;
+      height: 24px;
+      background-color: var(--md-sys-color-on-primary);
+      color: var(--md-sys-color-primary);
+    }
+    .m3-switch[data-checked="true"][data-variant="jain"] .m3-switch-thumb { color: var(--md-sys-color-jain); }
+    .m3-switch[data-checked="true"][data-variant="vrat"] .m3-switch-thumb { color: var(--md-sys-color-tertiary); }
+    .m3-switch[data-checked="true"]:active .m3-switch-thumb { width: 28px; height: 28px; left: 20px; }
+    .m3-switch-thumb .ms { font-size: 15px; }
+
+    /* =======================================================================
+       M3 CHECKBOX (18dp BOX, 3dp RADIUS, 36dp STATE CIRCLE, SVG STROKE DRAW)
+       ======================================================================= */
+    .m3-checkbox-target {
+      width: 34px;
+      height: 34px;
+      border-radius: 9999px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      flex-shrink: 0;
+    }
+    .m3-checkbox-box {
+      width: 18px;
+      height: 18px;
+      border-radius: 3px;
+      border: 2px solid var(--md-sys-color-on-surface-variant);
+      background-color: transparent;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: background-color 0.2s var(--md-sys-motion-easing-emphasized),
+                  border-color 0.2s var(--md-sys-motion-easing-emphasized);
+    }
+    .m3-checkbox-box[data-checked="true"] {
+      background-color: var(--md-sys-color-primary);
+      border-color: var(--md-sys-color-primary);
+      animation: springPop 0.26s var(--md-sys-motion-easing-emphasized);
+    }
+    .m3-checkbox-box[data-checked="true"][data-variant="jain"] {
+      background-color: var(--md-sys-color-jain);
+      border-color: var(--md-sys-color-jain);
+    }
+    .m3-checkbox-svg path {
+      stroke: #FFFFFF;
+      stroke-width: 2.6;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      fill: none;
+      stroke-dasharray: 20;
+      stroke-dashoffset: 20;
+      transition: stroke-dashoffset 0.24s var(--md-sys-motion-easing-emphasized-decelerate) 0.04s;
+    }
+    .m3-checkbox-box[data-checked="true"] .m3-checkbox-svg path { stroke-dashoffset: 0; }
+
+    /* =======================================================================
+       M3 NAVIGATION BAR PILL & OTHER CORE ANIMATIONS
+       ======================================================================= */
+    @keyframes navPillExpand {
+      0%   { transform: scaleX(0.35); opacity: 0.4; }
+      100% { transform: scaleX(1); opacity: 1; }
+    }
+    .m3-nav-pill {
+      width: 64px;
+      height: 32px;
+      border-radius: 9999px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+    }
+    .m3-nav-pill-active {
+      background-color: var(--md-sys-color-secondary-container);
+      color: var(--md-sys-color-on-secondary-container);
+      animation: navPillExpand 0.28s var(--md-sys-motion-easing-emphasized-decelerate);
+    }
+
+    @keyframes bookmarkPop {
+      0%   { transform: scale(0.8); }
+      55%  { transform: scale(1.24); }
+      100% { transform: scale(1); }
+    }
+    .bookmark-pop { animation: bookmarkPop 0.32s var(--md-sys-motion-easing-emphasized); }
+
+    @keyframes springPop {
+      0%   { transform: scale(0.86); }
+      60%  { transform: scale(1.06); }
+      100% { transform: scale(1); }
+    }
+    .animate-spring { animation: springPop 0.28s var(--md-sys-motion-easing-emphasized); }
+
+    @keyframes staggerEnter {
+      0%   { opacity: 0; transform: translateY(8px); }
+      100% { opacity: 1; transform: translateY(0); }
+    }
+    .stagger-item { animation: staggerEnter 0.28s var(--md-sys-motion-easing-emphasized-decelerate) both; }
+
+    @keyframes odometerTick {
+      0%   { transform: translateY(65%); opacity: 0; }
+      100% { transform: translateY(0); opacity: 1; }
+    }
+    .odometer-tick { display: inline-block; animation: odometerTick 0.28s var(--md-sys-motion-easing-emphasized-decelerate); }
+
+    @keyframes voicePulse1 {
+      0%   { transform: scale(0.95); opacity: 0.6; }
+      100% { transform: scale(1.85); opacity: 0; }
+    }
+    @keyframes voicePulse2 {
+      0%   { transform: scale(0.95); opacity: 0.4; }
+      100% { transform: scale(2.25); opacity: 0; }
+    }
+    .voice-ring-1 { animation: voicePulse1 1.6s infinite ease-out; }
+    .voice-ring-2 { animation: voicePulse2 1.6s infinite 0.5s ease-out; }
+
+    @keyframes confettiFall {
+      0%   { transform: translateY(-10px) rotate(0deg); opacity: 1; }
+      100% { transform: translateY(160px) rotate(300deg); opacity: 0; }
+    }
+    .confetti-bit {
+      position: absolute;
+      width: 7px;
+      height: 7px;
+      border-radius: 2px;
+      animation: confettiFall 1.3s var(--md-sys-motion-easing-emphasized-decelerate) forwards;
+    }
+
+    @keyframes modalDialogEnter {
+      0%   { opacity: 0; transform: scale(0.92) translateY(10px); }
+      100% { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    .m3-dialog-enter { animation: modalDialogEnter 0.28s var(--md-sys-motion-easing-emphasized-decelerate); }
+
+    .swipe-card { touch-action: none; user-select: none; will-change: transform; }
+    .sheet-backdrop { transition: opacity 0.28s var(--md-sys-motion-easing-emphasized); }
+    .sheet-panel { transition: transform 0.36s var(--md-sys-motion-easing-emphasized-decelerate); }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col items-center justify-center py-3 px-2 sm:py-4 sm:px-4 select-none">
+
+  <!-- TOP DEVICE SWITCHER + M3 SAVINGS CHIP -->
+  <div class="mb-3 z-20 flex flex-wrap items-center justify-center gap-2 max-w-[440px]">
+    <div class="flex items-center gap-1 m3-surface-lowest p-1 rounded-full border m3-border shadow-xs">
+      <button
+        id="btnPlatformAndroid"
+        onclick="setPlatform('android')"
+        class="m3-state inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-bold transition cursor-pointer m3-primary whitespace-nowrap"
+      >
+        <span class="ms ms-sm ms-fill">android</span>
+        <span>Android M3</span>
+      </button>
+      <button
+        id="btnPlatformIOS"
+        onclick="setPlatform('ios')"
+        class="m3-state inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-bold transition cursor-pointer m3-text-variant whitespace-nowrap"
+      >
+        <span class="ms ms-sm ms-fill">phone_iphone</span>
+        <span>iOS</span>
+      </button>
+    </div>
+
+    <button
+      onclick="switchTab('journal')"
+      class="m3-state inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full m3-surface-lowest border m3-border shadow-xs text-[11px] font-bold cursor-pointer whitespace-nowrap"
+      title="View Kitchen Impact & Journal"
+    >
+      <span class="ms ms-xs ms-fill" style="color: var(--md-sys-color-jain);">eco</span>
+      <span><strong id="topRescuedCount" style="color: var(--md-sys-color-jain);" class="tabular-nums">14</strong> rescued • <strong id="topSavedRupees" class="m3-text-primary tabular-nums">₹1,150</strong> saved</span>
+    </button>
+  </div>
+
+  <!-- MOBILE DEVICE CHASSIS -->
+  <div
+    id="phoneChassis"
+    class="relative w-full max-w-[412px] h-[860px] max-h-[90vh] m3-surface rounded-[36px] border-[10px] border-zinc-900 shadow-[0_28px_70px_-15px_rgba(35,25,23,0.42)] overflow-hidden flex flex-col transition-all duration-300"
+  >
+    <!-- Hardware Buttons -->
+    <div class="hidden sm:block absolute -left-[13px] top-28 w-[3px] h-8 bg-zinc-800 rounded-l"></div>
+    <div class="hidden sm:block absolute -left-[13px] top-40 w-[3px] h-12 bg-zinc-800 rounded-l"></div>
+    <div class="hidden sm:block absolute -left-[13px] top-56 w-[3px] h-12 bg-zinc-800 rounded-l"></div>
+    <div class="hidden sm:block absolute -right-[13px] top-44 w-[3px] h-16 bg-zinc-800 rounded-r"></div>
+
+    <!-- SYSTEM STATUS BAR -->
+    <div class="relative z-30 h-11 px-6 pt-2 flex items-center justify-between text-[12px] font-bold m3-surface shrink-0">
+      <span id="statusTime" class="tracking-tight tabular-nums">12:45</span>
+
+      <div class="flex items-center justify-center">
+        <div id="androidHolePunch" class="w-[18px] h-[18px] bg-black rounded-full ring-2 ring-zinc-800/35 shadow-inner"></div>
+        <div id="iosDynamicIsland" class="hidden w-[106px] h-[27px] bg-black rounded-full flex items-center justify-end px-2.5 shadow-inner">
+          <div class="w-2.5 h-2.5 rounded-full bg-[#1a1f36] ring-1 ring-zinc-700/80"></div>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-1">
+        <span class="ms ms-xs ms-fill">signal_cellular_alt</span>
+        <span class="ms ms-xs ms-fill">wifi</span>
+        <span class="ms ms-sm ms-fill">battery_full</span>
+      </div>
+    </div>
+
+    <!-- M3 TOP APP BAR: SKRITI — INDIAN RECIPE FINDER -->
+    <header class="z-20 px-4 py-2 m3-surface flex items-center justify-between gap-2 shrink-0">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-10 h-10 rounded-2xl m3-primary-container flex items-center justify-center shrink-0">
+          <span class="ms ms-lg ms-fill">skillet</span>
+        </div>
+        <div class="min-w-0">
+          <div class="flex items-center gap-1.5">
+            <h1 class="font-display text-[21px] font-bold tracking-tight leading-none">
+              Skriti
+            </h1>
+            <span class="text-[9px] font-extrabold uppercase tracking-wider px-1.5 py-0.5 rounded-md m3-surface-highest m3-text-variant shrink-0">
+              SQLite
+            </span>
+          </div>
+          <p class="text-[11px] font-medium m3-text-variant mt-0.5 truncate">Indian Recipe Finder</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-1.5 shrink-0">
+        <button
+          id="headerModeBadge"
+          onclick="switchTab('settings')"
+          class="hidden m3-state items-center gap-1 px-2.5 py-1.5 rounded-full m3-jain-container text-[10px] font-extrabold cursor-pointer whitespace-nowrap"
+        >
+          <span id="headerModeIcon" class="ms ms-xs ms-fill">eco</span>
+          <span id="headerModeText">Jain Mode</span>
+        </button>
+
+        <button
+          onclick="switchTab('pantry')"
+          class="m3-state inline-flex items-center gap-1 px-3 py-1.5 rounded-full m3-secondary-container text-xs font-extrabold cursor-pointer whitespace-nowrap"
+          title="Selected Pantry Ingredients"
+        >
+          <span class="ms ms-sm ms-fill">kitchen</span>
+          <span id="headerPantryCount" class="tabular-nums">5</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- M3 SNACKBAR -->
+    <div id="phoneToast" class="pointer-events-none absolute bottom-24 left-1/2 -translate-x-1/2 z-50 opacity-0 translate-y-2 transition-all duration-200 w-[90%]">
+      <div class="bg-[#322825] text-[#FFF8F6] text-xs font-semibold px-4 py-3 rounded-xl shadow-lg flex items-center justify-between gap-2">
+        <span id="phoneToastMsg">Action completed</span>
+        <span class="ms ms-sm ms-fill" style="color: #FFB59D;">check_circle</span>
+      </div>
+    </div>
+
+    <!-- MAIN SCROLLABLE VIEWPORT -->
+    <div id="screenScrollArea" class="flex-1 overflow-y-auto no-scrollbar m3-surface relative">
+
+      <!-- ================================================================= -->
+      <!-- TAB 1: PANTRY                                                     -->
+      <!-- ================================================================= -->
+      <section id="tabPantry" class="p-4 space-y-4 pb-8">
+
+        <!-- M3 Search Bar -->
+        <div class="h-[52px] rounded-full m3-surface-high px-4 flex items-center gap-2.5 transition focus-within:ring-2 focus-within:ring-[#9C4221]/30">
+          <span class="ms ms-md ms-outline m3-text-variant">search</span>
+          <input
+            id="pantrySearchInput"
+            type="text"
+            placeholder="Search paneer, tomato, sabudana..."
+            oninput="renderPantryTab()"
+            class="flex-1 bg-transparent text-xs font-medium focus:outline-none placeholder:text-[#85736E]"
+          />
+          <button
+            id="clearPantrySearchBtn"
+            onclick="document.getElementById('pantrySearchInput').value=''; renderPantryTab();"
+            class="hidden w-7 h-7 rounded-full flex items-center justify-center m3-text-variant hover:bg-black/5 cursor-pointer"
+          >
+            <span class="ms ms-sm ms-outline">close</span>
+          </button>
+          <button
+            onclick="openVoiceModal()"
+            class="m3-state w-9 h-9 rounded-full m3-primary-container flex items-center justify-center cursor-pointer shrink-0"
+            title="Offline Voice Dictation"
+          >
+            <span class="ms ms-md ms-fill">mic</span>
+          </button>
+        </div>
+
+        <!-- Kitchen Profiles -->
+        <div>
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-[11px] font-bold tracking-wide uppercase m3-text-variant">Kitchen Profiles</span>
+            <button onclick="clearAllIngredients()" class="text-[11px] font-bold m3-text-primary hover:underline cursor-pointer">
+              Clear Basket
+            </button>
+          </div>
+          <div class="-mx-4 px-4 flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
+            <button onclick="applyPreset('hostel')" class="m3-state shrink-0 h-8 px-3 rounded-lg m3-surface-lowest border m3-border inline-flex items-center gap-1.5 text-[11px] font-bold cursor-pointer whitespace-nowrap">
+              <span class="ms ms-sm ms-outline m3-text-primary">backpack</span>
+              <span>Hostel Basic</span>
+            </button>
+            <button onclick="applyPreset('full_home')" class="m3-state shrink-0 h-8 px-3 rounded-lg m3-surface-lowest border m3-border inline-flex items-center gap-1.5 text-[11px] font-bold cursor-pointer whitespace-nowrap">
+              <span class="ms ms-sm ms-outline m3-text-primary">home</span>
+              <span>Full Home Kitchen</span>
+            </button>
+            <button onclick="applyPreset('pure_jain')" class="m3-state shrink-0 h-8 px-3 rounded-lg m3-jain-container inline-flex items-center gap-1.5 text-[11px] font-extrabold cursor-pointer whitespace-nowrap">
+              <span class="ms ms-sm ms-fill">eco</span>
+              <span>Pure Jain Pantry</span>
+            </button>
+            <button onclick="applyPreset('vrat')" class="m3-state shrink-0 h-8 px-3 rounded-lg m3-tertiary-container inline-flex items-center gap-1.5 text-[11px] font-extrabold cursor-pointer whitespace-nowrap">
+              <span class="ms ms-sm ms-fill">spa</span>
+              <span>Vrat / Fasting</span>
+            </button>
+            <div class="w-2 shrink-0"></div>
+          </div>
+        </div>
+
+        <!-- In Your Kitchen Card -->
+        <div class="m3-surface-lowest rounded-3xl border m3-border p-4 shadow-2xs space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <div class="min-w-0">
+              <span class="text-xs font-extrabold block">In Your Kitchen (<span id="basketCountLabel">0</span>)</span>
+              <p class="text-[10px] m3-text-variant mt-0.5 truncate">Tap schedule icon to prioritize expiring items</p>
+            </div>
+            <button
+              onclick="switchTab('recipes')"
+              class="m3-state inline-flex items-center gap-1.5 px-4 py-2.5 rounded-full m3-primary text-[11px] font-extrabold shadow-xs transition active:scale-95 cursor-pointer whitespace-nowrap shrink-0"
+            >
+              <span>View <span id="pantryLiveMatchCount" class="tabular-nums odometer-tick">0</span> Dishes</span>
+              <span class="ms ms-sm ms-outline">arrow_forward</span>
+            </button>
+          </div>
+          <div id="selectedIngredientsChips" class="flex flex-wrap gap-1.5 min-h-[30px] items-center"></div>
+        </div>
+
+        <!-- Circular 7-Bowl Masala Dabba with Real Spice Vectors -->
+        <div class="m3-surface-low rounded-3xl border m3-border p-4 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <div>
+              <span class="text-[10px] font-extrabold uppercase tracking-wider m3-text-primary block">Indian Masala Dabba</span>
+              <h3 class="font-display text-base font-bold">Tap your spice box bowls</h3>
+            </div>
+            <button
+              onclick="toggleAllMasalaDabba()"
+              class="m3-state text-[11px] font-bold px-3 py-1.5 rounded-full m3-surface-lowest border m3-border cursor-pointer"
+            >
+              Toggle All 7
+            </button>
+          </div>
+
+          <div class="flex items-center justify-center py-1">
+            <div id="masalaDabbaRing" class="relative w-[240px] h-[240px] rounded-full m3-surface-highest border-4 border-[#D8C2BC] shadow-inner flex items-center justify-center"></div>
+          </div>
+        </div>
+
+        <!-- M3 Segmented Button -->
+        <div class="grid grid-cols-2 rounded-full border border-[#85736E] overflow-hidden m3-surface-lowest h-10">
+          <button
+            id="btnModeHave"
+            onclick="setPantrySelectMode('have')"
+            class="m3-state inline-flex items-center justify-center gap-1.5 text-[11px] font-extrabold transition cursor-pointer m3-secondary-container border-r border-[#85736E] whitespace-nowrap"
+          >
+            <span class="ms ms-sm ms-fill">check</span>
+            <span>Include in Pantry</span>
+          </button>
+          <button
+            id="btnModeExclude"
+            onclick="setPantrySelectMode('exclude')"
+            class="m3-state inline-flex items-center justify-center gap-1.5 text-[11px] font-extrabold transition cursor-pointer m3-text-variant whitespace-nowrap"
+          >
+            <span class="ms ms-sm ms-outline">block</span>
+            <span>Exclude (<span id="excludedCountLabel">0</span>)</span>
+          </button>
+        </div>
+
+        <!-- Excluded Chips Banner -->
+        <div id="excludedStrip" class="hidden rounded-2xl p-3 space-y-1.5" style="background-color: var(--md-sys-color-error-container); color: var(--md-sys-color-on-error-container);">
+          <div class="flex items-center justify-between">
+            <span class="text-[10px] font-extrabold uppercase tracking-wider">Excluded from Results</span>
+            <button onclick="appState.excludedIngredients=[]; saveAppState(); renderAll();" class="text-[10px] font-extrabold underline cursor-pointer">Clear</button>
+          </div>
+          <div id="excludedChipsList" class="flex flex-wrap gap-1.5"></div>
+        </div>
+
+        <!-- Active Dietary Shield Notice -->
+        <div id="pantryDietaryNotice" class="hidden px-3.5 py-2.5 rounded-2xl m3-jain-container flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2 min-w-0">
+            <span class="ms ms-sm ms-fill shrink-0">verified_user</span>
+            <span id="pantryDietaryNoticeText" class="text-[11px] font-bold truncate"></span>
+          </div>
+          <button onclick="switchTab('settings')" class="text-[11px] font-extrabold underline shrink-0 cursor-pointer">Settings</button>
+        </div>
+
+        <!-- Categorized Ingredient Chips with Real Food Vectors -->
+        <div id="pantryCategoriesList" class="space-y-4"></div>
+
+      </section>
+
+      <!-- ================================================================= -->
+      <!-- TAB 2: RECIPES                                                    -->
+      <!-- ================================================================= -->
+      <section id="tabRecipes" class="hidden p-4 space-y-3.5 pb-8">
+
+        <div id="unlockInsightBanner" class="hidden rounded-2xl m3-tertiary-container p-3.5"></div>
+
+        <div class="flex items-center justify-between gap-2">
+          <div class="flex items-center rounded-full border border-[#85736E] overflow-hidden m3-surface-lowest h-9 flex-1">
+            <button onclick="setReadinessFilter('all')" id="readyBtnAll" class="m3-state flex-1 h-full text-[10px] font-extrabold transition cursor-pointer m3-secondary-container border-r border-[#85736E] whitespace-nowrap">
+              All
+            </button>
+            <button onclick="setReadinessFilter('ready')" id="readyBtnReady" class="m3-state flex-1 h-full text-[10px] font-extrabold transition cursor-pointer m3-text-variant border-r border-[#85736E] whitespace-nowrap">
+              0 Missing
+            </button>
+            <button onclick="setReadinessFilter('almost')" id="readyBtnAlmost" class="m3-state flex-1 h-full text-[10px] font-extrabold transition cursor-pointer m3-text-variant whitespace-nowrap">
+              1–2 Missing
+            </button>
+          </div>
+
+          <button
+            onclick="openSwipeDeckModal()"
+            class="m3-state m3-pressable h-9 px-3.5 rounded-full m3-primary text-[11px] font-extrabold inline-flex items-center gap-1 cursor-pointer shrink-0 whitespace-nowrap"
+            title="Swipe Deck Quick Browse"
+          >
+            <span class="ms ms-sm ms-fill">style</span>
+            <span>Deck</span>
+          </button>
+
+          <button
+            onclick="pickSurpriseRecipe()"
+            class="m3-state m3-pressable w-9 h-9 rounded-full m3-primary-container inline-flex items-center justify-center cursor-pointer shrink-0"
+            title="Surprise Me Random Recipe"
+          >
+            <span class="ms ms-md ms-fill">casino</span>
+          </button>
+        </div>
+
+        <div id="cuisineFilterPills" class="-mx-4 px-4 flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5"></div>
+        <div id="applianceFilterPills" class="-mx-4 px-4 flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5"></div>
+        <div id="recipesFeedContainer" class="space-y-3.5"></div>
+
+      </section>
+
+      <!-- ================================================================= -->
+      <!-- TAB 3: GROCERY & 7-DAY PLANNER                                    -->
+      <!-- ================================================================= -->
+      <section id="tabGrocery" class="hidden p-4 space-y-4 pb-8">
+
+        <div class="grid grid-cols-2 rounded-full border border-[#85736E] overflow-hidden m3-surface-lowest h-10">
+          <button
+            id="subBtnGrocery"
+            onclick="setGrocerySubTab('list')"
+            class="m3-state inline-flex items-center justify-center gap-1.5 text-xs font-extrabold transition cursor-pointer m3-secondary-container border-r border-[#85736E] whitespace-nowrap"
+          >
+            <span class="ms ms-sm ms-fill">shopping_bag</span>
+            <span>Grocery (<span id="groceryCountBadge">0</span>)</span>
+          </button>
+          <button
+            id="subBtnPlanner"
+            onclick="setGrocerySubTab('planner')"
+            class="m3-state inline-flex items-center justify-center gap-1.5 text-xs font-extrabold transition cursor-pointer m3-text-variant whitespace-nowrap"
+          >
+            <span class="ms ms-sm ms-outline">calendar_month</span>
+            <span>7-Day Planner</span>
+          </button>
+        </div>
+
+        <!-- SUB-VIEW A: GROCERY LIST + WHATSAPP -->
+        <div id="subViewGroceryList" class="space-y-3.5">
+          <form onsubmit="handleManualGroceryAdd(event)" class="flex items-center gap-2">
+            <div class="flex-1 h-11 rounded-full m3-surface-high px-4 flex items-center gap-2">
+              <span class="ms ms-sm ms-outline m3-text-variant">add_shopping_cart</span>
+              <input
+                id="manualGroceryInput"
+                type="text"
+                placeholder="Add item (e.g., Fresh Paneer, Coriander)..."
+                class="w-full bg-transparent text-xs font-medium focus:outline-none"
+              />
+            </div>
+            <button type="submit" class="m3-state h-11 px-4 rounded-full m3-primary text-xs font-extrabold cursor-pointer whitespace-nowrap">
+              Add
+            </button>
+          </form>
+
+          <div class="m3-jain-container rounded-2xl p-3.5 flex items-center justify-between gap-2">
+            <div>
+              <h3 class="text-xs font-extrabold">Share Checklist to WhatsApp</h3>
+              <p class="text-[10px] opacity-85">Copies formatted aisle list ready to paste</p>
+            </div>
+            <button
+              onclick="shareGroceryToWhatsApp()"
+              class="m3-state px-3.5 py-2 rounded-full text-white text-[11px] font-extrabold inline-flex items-center gap-1.5 cursor-pointer shrink-0 whitespace-nowrap"
+              style="background-color: var(--md-sys-color-jain);"
+            >
+              <span class="ms ms-sm ms-fill">content_copy</span>
+              <span>Copy List</span>
+            </button>
+          </div>
+
+          <div id="groceryAislesContainer" class="space-y-3"></div>
+        </div>
+
+        <!-- SUB-VIEW B: 7-DAY MEAL PLANNER -->
+        <div id="subViewMealPlanner" class="hidden space-y-3.5">
+          <div class="m3-surface-lowest rounded-2xl border m3-border p-3.5 flex items-center justify-between gap-2">
+            <div>
+              <h3 class="text-xs font-extrabold">Weekly Meal Schedule</h3>
+              <p class="text-[10px] m3-text-variant">Plan meals &amp; bulk-add missing items</p>
+            </div>
+            <button
+              onclick="addWeekMissingToGrocery()"
+              class="m3-state px-3.5 py-2 rounded-full m3-primary text-[10px] font-extrabold inline-flex items-center gap-1 cursor-pointer shrink-0 whitespace-nowrap"
+            >
+              <span class="ms ms-xs ms-fill">playlist_add</span>
+              <span>Week's Missing</span>
+            </button>
+          </div>
+          <div id="weeklyPlannerList" class="space-y-2.5"></div>
+        </div>
+
+      </section>
+
+      <!-- ================================================================= -->
+      <!-- TAB 4: JOURNAL, FOOD RESCUE & SAVED COOKBOOK                      -->
+      <!-- ================================================================= -->
+      <section id="tabJournal" class="hidden p-4 space-y-4 pb-8">
+
+        <div class="rounded-3xl m3-primary-container p-4 space-y-3">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-1.5">
+              <span class="ms ms-sm ms-fill">savings</span>
+              <span class="text-[11px] font-extrabold uppercase tracking-wider">Kitchen Waste-Saver Impact</span>
+            </div>
+            <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-white/60">Offline SQL</span>
+          </div>
+          <div class="grid grid-cols-3 gap-2">
+            <div class="m3-surface-lowest rounded-2xl p-2.5 text-center">
+              <span id="statDishesCooked" class="text-lg font-extrabold block tabular-nums">6</span>
+              <span class="text-[9px] m3-text-variant font-bold">Dishes Cooked</span>
+            </div>
+            <div class="m3-surface-lowest rounded-2xl p-2.5 text-center">
+              <span id="statItemsRescued" style="color: var(--md-sys-color-jain);" class="text-lg font-extrabold block tabular-nums">14</span>
+              <span class="text-[9px] m3-text-variant font-bold">Items Rescued</span>
+            </div>
+            <div class="m3-surface-lowest rounded-2xl p-2.5 text-center">
+              <span id="statMoneySaved" class="m3-text-primary text-lg font-extrabold block tabular-nums">₹1,150</span>
+              <span class="text-[9px] m3-text-variant font-bold">Est. Saved</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="m3-surface-lowest rounded-3xl border m3-border p-4 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-2">
+              <span class="ms ms-md ms-fill m3-text-primary">explore</span>
+              <div>
+                <h3 class="font-display text-base font-bold leading-tight">Culinary Explorer Passport</h3>
+                <p class="text-[10px] m3-text-variant">Unlock stamps across Indian &amp; fusion cuisines</p>
+              </div>
+            </div>
+            <span id="passportProgressText" class="text-[10px] font-extrabold m3-primary-container px-2.5 py-1 rounded-full">4 / 6</span>
+          </div>
+          <div id="culinaryPassportGrid" class="grid grid-cols-3 gap-2"></div>
+        </div>
+
+        <div class="m3-surface-lowest rounded-3xl border m3-border p-4 space-y-2.5">
+          <div class="flex items-center gap-2">
+            <span class="ms ms-md ms-fill m3-text-primary">auto_stories</span>
+            <div>
+              <h3 class="font-display text-base font-bold leading-tight">Cooked It! Journal</h3>
+              <p class="text-[10px] m3-text-variant">Your personal cooking log &amp; taste ratings</p>
+            </div>
+          </div>
+          <div id="cookedJournalList" class="space-y-2"></div>
+        </div>
+
+        <div class="flex items-center justify-between gap-2 pt-1">
+          <div>
+            <h2 class="font-display text-base font-bold">Saved Cookbook</h2>
+            <p class="text-[10px] m3-text-variant">Bookmarked &amp; custom family originals</p>
+          </div>
+          <button
+            onclick="openCustomRecipeModal()"
+            class="m3-state px-3.5 py-2 rounded-full m3-primary text-[11px] font-extrabold inline-flex items-center gap-1 cursor-pointer shrink-0 whitespace-nowrap"
+          >
+            <span class="ms ms-sm ms-fill">add_circle</span>
+            <span>Family Recipe</span>
+          </button>
+        </div>
+
+        <div id="collectionFilterPills" class="-mx-4 px-4 flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5"></div>
+        <div id="savedRecipesContainer" class="space-y-3"></div>
+
+      </section>
+
+      <!-- ================================================================= -->
+      <!-- TAB 5: SETTINGS, DIETARY MODES & UNIT CONVERTER                   -->
+      <!-- ================================================================= -->
+      <section id="tabSettings" class="hidden p-4 space-y-4 pb-8">
+
+        <div class="m3-surface-lowest rounded-3xl border m3-border p-4 space-y-3.5">
+          <div>
+            <h3 class="font-display text-base font-bold">Dietary &amp; Fasting Modes</h3>
+            <p class="text-[11px] m3-text-variant">Filters pantry ingredients &amp; all recipes globally</p>
+          </div>
+
+          <div class="p-3.5 rounded-2xl m3-jain-container flex items-center justify-between gap-3">
+            <div class="space-y-0.5 min-w-0">
+              <div class="flex items-center gap-1.5">
+                <span class="ms ms-sm ms-fill">eco</span>
+                <span class="text-xs font-extrabold">Jain Mode</span>
+                <span id="badgeJainActive" class="hidden px-1.5 py-0.5 rounded bg-black/15 text-[9px] font-extrabold uppercase">ACTIVE</span>
+              </div>
+              <p class="text-[11px] opacity-90 leading-relaxed">
+                Excludes onion, garlic, potato, ginger, carrot &amp; all root vegetables.
+              </p>
+            </div>
+            <button
+              id="switchJainMode"
+              role="switch"
+              aria-checked="false"
+              data-checked="false"
+              data-variant="jain"
+              onclick="setDietaryMode(appState.dietaryMode === 'jain' ? 'standard' : 'jain')"
+              class="m3-switch"
+            >
+              <span class="m3-switch-thumb">
+                <span id="iconJainMode" class="ms ms-outline">close</span>
+              </span>
+            </button>
+          </div>
+
+          <div class="p-3.5 rounded-2xl m3-tertiary-container flex items-center justify-between gap-3">
+            <div class="space-y-0.5 min-w-0">
+              <div class="flex items-center gap-1.5">
+                <span class="ms ms-sm ms-fill">spa</span>
+                <span class="text-xs font-extrabold">Navratri / Vrat Mode</span>
+                <span id="badgeVratActive" class="hidden px-1.5 py-0.5 rounded bg-black/15 text-[9px] font-extrabold uppercase">ACTIVE</span>
+              </div>
+              <p class="text-[11px] opacity-90 leading-relaxed">
+                Restricts to fasting-safe items (sabudana, kuttu, potato, curd, sendha namak).
+              </p>
+            </div>
+            <button
+              id="switchVratMode"
+              role="switch"
+              aria-checked="false"
+              data-checked="false"
+              data-variant="vrat"
+              onclick="setDietaryMode(appState.dietaryMode === 'vrat' ? 'standard' : 'vrat')"
+              class="m3-switch"
+            >
+              <span class="m3-switch-thumb">
+                <span id="iconVratMode" class="ms ms-outline">close</span>
+              </span>
+            </button>
+          </div>
+        </div>
+
+        <div class="m3-surface-lowest rounded-3xl border m3-border p-4 space-y-3">
+          <div class="flex items-center justify-between">
+            <div>
+              <h3 class="font-display text-base font-bold">Indian Kitchen Unit Converter</h3>
+              <p class="text-[11px] m3-text-variant">Offline density lookup (1 Cup = 240ml)</p>
+            </div>
+            <span class="ms ms-lg ms-fill m3-text-primary">scale</span>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label class="text-[10px] font-extrabold uppercase m3-text-variant block mb-1">Ingredient</label>
+              <select
+                id="convIngredient"
+                onchange="updateUnitConverter()"
+                class="w-full px-3 py-2 rounded-xl m3-surface-low border m3-border text-xs font-bold focus:outline-none"
+              >
+                <option value="atta">Whole Wheat Atta</option>
+                <option value="besan">Besan (Gram Flour)</option>
+                <option value="rice">Basmati Rice (Raw)</option>
+                <option value="ghee">Desi Ghee / Butter</option>
+                <option value="paneer">Crumbled Paneer</option>
+                <option value="sugar">Granulated Sugar</option>
+              </select>
+            </div>
+            <div>
+              <label class="text-[10px] font-extrabold uppercase m3-text-variant block mb-1">Amount (Cups)</label>
+              <input
+                id="convCupsInput"
+                type="number"
+                step="0.25"
+                min="0.25"
+                value="1"
+                oninput="updateUnitConverter()"
+                class="w-full px-3 py-2 rounded-xl m3-surface-low border m3-border text-xs font-extrabold focus:outline-none"
+              />
+            </div>
+          </div>
+
+          <div id="convResultBox" class="grid grid-cols-3 gap-2 pt-1"></div>
+        </div>
+
+        <div class="m3-surface-lowest rounded-3xl border m3-border p-4 space-y-2">
+          <div>
+            <h3 class="font-display text-base font-bold">Assumed Pantry Staples</h3>
+            <p class="text-[11px] m3-text-variant">Never counted as missing when matching dishes</p>
+          </div>
+          <div id="staplesToggleList" class="divide-y divide-[#F0DFD9]"></div>
+        </div>
+
+        <div class="m3-surface-lowest rounded-3xl border m3-border p-4 space-y-2.5">
+          <h3 class="font-display text-base font-bold">Jain Substitution Cheat Sheet</h3>
+          <div class="space-y-1.5 text-[11px]">
+            <div class="flex items-center justify-between p-2.5 rounded-xl m3-surface-low">
+              <span class="font-semibold">Potato (Aloo)</span>
+              <span class="font-extrabold" style="color: var(--md-sys-color-jain);">&rarr; Raw Banana / Lauki</span>
+            </div>
+            <div class="flex items-center justify-between p-2.5 rounded-xl m3-surface-low">
+              <span class="font-semibold">Onion Gravy Base</span>
+              <span class="font-extrabold" style="color: var(--md-sys-color-jain);">&rarr; Tomato + Cashew / Cabbage</span>
+            </div>
+            <div class="flex items-center justify-between p-2.5 rounded-xl m3-surface-low">
+              <span class="font-semibold">Garlic Aroma</span>
+              <span class="font-extrabold" style="color: var(--md-sys-color-jain);">&rarr; Pure Hing + Roasted Jeera</span>
+            </div>
+            <div class="flex items-center justify-between p-2.5 rounded-xl m3-surface-low">
+              <span class="font-semibold">Fresh Ginger</span>
+              <span class="font-extrabold" style="color: var(--md-sys-color-jain);">&rarr; Dry Ginger Powder (Saunth)</span>
+            </div>
+          </div>
+        </div>
+
+      </section>
+
+    </div>
+
+    <!-- =================================================================== -->
+    <!-- M3 NAVIGATION BAR                                                   -->
+    <!-- =================================================================== -->
+    <nav class="z-20 m3-surface-container border-t m3-border px-1.5 pt-2 pb-1 shrink-0">
+      <div class="grid grid-cols-5 gap-0.5">
+        <button onclick="switchTab('pantry')" id="navBtnPantry" class="flex flex-col items-center justify-center py-0.5 cursor-pointer group">
+          <div id="navPillPantry" class="m3-nav-pill m3-nav-pill-active m3-state">
+            <span id="navIconPantry" class="ms ms-md ms-fill">kitchen</span>
+          </div>
+          <span id="navLabelPantry" class="text-[11px] font-extrabold mt-1">Pantry</span>
+        </button>
+
+        <button onclick="switchTab('recipes')" id="navBtnRecipes" class="flex flex-col items-center justify-center py-0.5 cursor-pointer group">
+          <div id="navPillRecipes" class="m3-nav-pill m3-state relative">
+            <span id="navIconRecipes" class="ms ms-md ms-outline">restaurant_menu</span>
+            <span id="navRecipeBadge" class="absolute -top-0.5 right-1 min-w-[16px] h-[16px] px-1 rounded-full m3-primary text-[9px] font-extrabold flex items-center justify-center tabular-nums">
+              0
+            </span>
+          </div>
+          <span id="navLabelRecipes" class="text-[11px] font-semibold m3-text-variant mt-1">Recipes</span>
+        </button>
+
+        <button onclick="switchTab('grocery')" id="navBtnGrocery" class="flex flex-col items-center justify-center py-0.5 cursor-pointer group">
+          <div id="navPillGrocery" class="m3-nav-pill m3-state">
+            <span id="navIconGrocery" class="ms ms-md ms-outline">shopping_bag</span>
+          </div>
+          <span id="navLabelGrocery" class="text-[11px] font-semibold m3-text-variant mt-1">Grocery</span>
+        </button>
+
+        <button onclick="switchTab('journal')" id="navBtnJournal" class="flex flex-col items-center justify-center py-0.5 cursor-pointer group">
+          <div id="navPillJournal" class="m3-nav-pill m3-state">
+            <span id="navIconJournal" class="ms ms-md ms-outline">auto_stories</span>
+          </div>
+          <span id="navLabelJournal" class="text-[11px] font-semibold m3-text-variant mt-1">Journal</span>
+        </button>
+
+        <button onclick="switchTab('settings')" id="navBtnSettings" class="flex flex-col items-center justify-center py-0.5 cursor-pointer group">
+          <div id="navPillSettings" class="m3-nav-pill m3-state">
+            <span id="navIconSettings" class="ms ms-md ms-outline">tune</span>
+          </div>
+          <span id="navLabelSettings" class="text-[11px] font-semibold m3-text-variant mt-1">Settings</span>
+        </button>
+      </div>
+
+      <div class="pt-1.5 pb-1 flex items-center justify-center">
+        <div id="androidGestureBar" class="w-24 h-1 bg-[#85736E] rounded-full"></div>
+        <div id="iosHomeBar" class="hidden w-32 h-1 bg-zinc-900 rounded-full"></div>
+      </div>
+    </nav>
+
+    <!-- =================================================================== -->
+    <!-- MODAL 1: M3 RECIPE DETAIL & COOKING MODE BOTTOM SHEET               -->
+    <!-- =================================================================== -->
+    <div
+      id="recipeSheetBackdrop"
+      onclick="closeRecipeSheet()"
+      class="sheet-backdrop hidden opacity-0 absolute inset-0 z-40 bg-black/50 backdrop-blur-[2px] flex flex-col justify-end"
+    >
+      <div
+        id="recipeSheetPanel"
+        onclick="event.stopPropagation()"
+        class="sheet-panel translate-y-full m3-surface-lowest w-full h-[90%] rounded-t-[28px] shadow-2xl flex flex-col overflow-hidden"
+      >
+        <div class="pt-3 pb-1 flex justify-center shrink-0 m3-surface-low">
+          <div class="w-8 h-1 rounded-full bg-[#85736E]/40"></div>
+        </div>
+        <div id="sheetHeader" class="px-4 pb-3 pt-1 m3-surface-low border-b m3-border flex items-start justify-between gap-2 shrink-0"></div>
+        <div id="sheetBody" class="flex-1 overflow-y-auto no-scrollbar p-4 space-y-4"></div>
+        <div id="sheetFooter" class="p-3.5 m3-surface-lowest border-t m3-border shrink-0"></div>
+      </div>
+    </div>
+
+    <!-- =================================================================== -->
+    <!-- MODAL 2: SWIPEABLE CARD DECK                                        -->
+    <!-- =================================================================== -->
+    <div
+      id="swipeDeckModal"
+      onclick="closeSwipeDeckModal()"
+      class="hidden absolute inset-0 z-40 bg-black/65 backdrop-blur-xs flex flex-col items-center justify-center p-4"
+    >
+      <div onclick="event.stopPropagation()" class="w-full max-w-[340px] space-y-3.5">
+        <div class="flex items-center justify-between text-white px-1">
+          <div>
+            <span class="text-[10px] font-extrabold uppercase tracking-wider text-[#FFB59D]">M3 Gesture Card Deck</span>
+            <h3 class="font-display text-lg font-bold leading-tight">Swipe Dish Deck</h3>
+          </div>
+          <button onclick="closeSwipeDeckModal()" class="w-9 h-9 rounded-full bg-white/15 hover:bg-white/25 text-white flex items-center justify-center cursor-pointer">
+            <span class="ms ms-md ms-outline">close</span>
+          </button>
+        </div>
+
+        <div id="swipeCardStage" class="relative h-[340px] w-full flex items-center justify-center"></div>
+
+        <div class="flex items-center justify-center gap-4 pt-1">
+          <button
+            onclick="triggerDeckSwipe('left')"
+            class="m3-state w-13 h-13 p-3 rounded-full m3-surface-lowest shadow-lg flex items-center justify-center cursor-pointer"
+            style="color: var(--md-sys-color-error);"
+            title="Skip Dish"
+          >
+            <span class="ms ms-lg ms-outline">close</span>
+          </button>
+          <button
+            onclick="cookCurrentDeckCard()"
+            class="m3-state px-5 py-3 rounded-full m3-primary text-xs font-extrabold shadow-lg inline-flex items-center gap-1.5 cursor-pointer"
+          >
+            <span class="ms ms-sm ms-fill">skillet</span>
+            <span>Cook This Now</span>
+          </button>
+          <button
+            onclick="triggerDeckSwipe('right')"
+            class="m3-state w-13 h-13 p-3 rounded-full m3-surface-lowest shadow-lg flex items-center justify-center cursor-pointer"
+            style="color: var(--md-sys-color-jain);"
+            title="Save to Cookbook"
+          >
+            <span class="ms ms-lg ms-fill">favorite</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- =================================================================== -->
+    <!-- MODAL 3: M3 VOICE DICTATION DIALOG                                  -->
+    <!-- =================================================================== -->
+    <div
+      id="voiceModal"
+      onclick="closeVoiceModal()"
+      class="hidden absolute inset-0 z-40 bg-black/60 backdrop-blur-xs flex items-center justify-center p-5"
+    >
+      <div onclick="event.stopPropagation()" class="m3-dialog-enter m3-surface-lowest rounded-[28px] w-full p-5 space-y-4 shadow-2xl text-center">
+        <div class="relative w-14 h-14 mx-auto flex items-center justify-center">
+          <span class="absolute inset-0 rounded-full m3-primary opacity-30 voice-ring-1"></span>
+          <span class="absolute inset-0 rounded-full m3-primary opacity-20 voice-ring-2"></span>
+          <div class="relative w-14 h-14 rounded-full m3-primary flex items-center justify-center shadow-md">
+            <span class="ms ms-lg ms-fill">mic</span>
+          </div>
+        </div>
+        <div>
+          <span class="text-[10px] font-extrabold uppercase tracking-wider m3-text-primary">Listening Offline...</span>
+          <h3 class="font-display text-lg font-bold mt-0.5">Speak Your Fridge Items</h3>
+          <p class="text-[11px] m3-text-variant mt-1">Tap a sample phrase to auto-add matching ingredients:</p>
+        </div>
+        <div class="space-y-2 text-left">
+          <button onclick="applyVoicePhrase(['fresh_cream', 'kasuri_methi', 'garam_masala'])" class="m3-state w-full p-3 rounded-2xl m3-surface-low border m3-border text-xs font-semibold flex items-center gap-2.5 cursor-pointer">
+            <span class="ms ms-sm ms-fill m3-text-primary">graphic_eq</span>
+            <span><em>“Add fresh cream, kasuri methi and garam masala”</em></span>
+          </button>
+          <button onclick="applyVoicePhrase(['sabudana', 'potato', 'curd', 'peanuts', 'green_chili'])" class="m3-state w-full p-3 rounded-2xl m3-surface-low border m3-border text-xs font-semibold flex items-center gap-2.5 cursor-pointer">
+            <span class="ms ms-sm ms-fill m3-text-primary">graphic_eq</span>
+            <span><em>“Sabudana, potato, curd, peanuts and green chili”</em></span>
+          </button>
+          <button onclick="applyVoicePhrase(['pasta', 'milk', 'cheese', 'sweet_corn', 'oregano'])" class="m3-state w-full p-3 rounded-2xl m3-surface-low border m3-border text-xs font-semibold flex items-center gap-2.5 cursor-pointer">
+            <span class="ms ms-sm ms-fill m3-text-primary">graphic_eq</span>
+            <span><em>“Pasta, milk, cheese, sweet corn and oregano”</em></span>
+          </button>
+        </div>
+        <button onclick="closeVoiceModal()" class="text-xs font-bold m3-text-variant hover:underline pt-1 cursor-pointer">Cancel</button>
+      </div>
+    </div>
+
+    <!-- =================================================================== -->
+    <!-- MODAL 4: "I MADE THIS!" CELEBRATION DIALOG                          -->
+    <!-- =================================================================== -->
+    <div
+      id="cookedCelebrationModal"
+      onclick="closeCookedCelebrationModal()"
+      class="hidden absolute inset-0 z-50 bg-black/65 backdrop-blur-xs flex items-center justify-center p-5 overflow-hidden"
+    >
+      <div id="confettiStage" class="pointer-events-none absolute inset-0 overflow-hidden"></div>
+      <div onclick="event.stopPropagation()" class="relative m3-surface-lowest rounded-[28px] w-full p-5 space-y-4 shadow-2xl text-center animate-spring">
+        <div class="w-14 h-14 rounded-2xl m3-jain-container mx-auto flex items-center justify-center">
+          <span class="ms ms-xl ms-fill">celebration</span>
+        </div>
+        <div>
+          <span class="text-[10px] font-extrabold uppercase tracking-wider" style="color: var(--md-sys-color-jain);">Dish Completed!</span>
+          <h3 id="celebDishTitle" class="font-display text-lg font-bold mt-0.5">Jain Kadai Paneer</h3>
+          <p id="celebRescueText" class="text-[11px] m3-text-variant mt-1">You rescued expiring items &amp; saved ~₹180!</p>
+        </div>
+
+        <div class="space-y-1.5 text-left">
+          <label class="text-[10px] font-extrabold uppercase m3-text-variant block">How did it turn out?</label>
+          <div class="grid grid-cols-3 gap-1.5" id="celebRatingBtns">
+            <button type="button" onclick="selectCelebRating('Nailed It!')" class="celeb-rate-btn py-2 px-2 rounded-full m3-primary text-[11px] font-extrabold cursor-pointer">Nailed It!</button>
+            <button type="button" onclick="selectCelebRating('Tasty')" class="celeb-rate-btn py-2 px-2 rounded-full m3-surface-low border m3-border text-[11px] font-bold cursor-pointer">Tasty</button>
+            <button type="button" onclick="selectCelebRating('More Spice')" class="celeb-rate-btn py-2 px-2 rounded-full m3-surface-low border m3-border text-[11px] font-bold cursor-pointer">More Spice</button>
+          </div>
+        </div>
+
+        <button
+          onclick="confirmCookedJournalEntry()"
+          class="m3-state w-full py-3 rounded-full text-white text-xs font-extrabold cursor-pointer"
+          style="background-color: var(--md-sys-color-jain);"
+        >
+          Log to Cooking Journal
+        </button>
+      </div>
+    </div>
+
+    <!-- =================================================================== -->
+    <!-- MODAL 5: ADD FAMILY RECIPE SHEET                                    -->
+    <!-- =================================================================== -->
+    <div
+      id="customRecipeModal"
+      onclick="closeCustomRecipeModal()"
+      class="hidden absolute inset-0 z-40 bg-black/60 backdrop-blur-xs flex items-end justify-center"
+    >
+      <form onsubmit="saveCustomRecipe(event)" onclick="event.stopPropagation()" class="m3-surface-lowest rounded-t-[28px] w-full p-5 space-y-3.5 shadow-2xl">
+        <div class="flex items-center justify-between">
+          <h3 class="font-display text-lg font-bold">Add Family Recipe</h3>
+          <button type="button" onclick="closeCustomRecipeModal()" class="w-8 h-8 rounded-full flex items-center justify-center m3-text-variant cursor-pointer">
+            <span class="ms ms-md ms-outline">close</span>
+          </button>
+        </div>
+        <div>
+          <label class="text-[10px] font-extrabold uppercase m3-text-variant block mb-1">Dish Name</label>
+          <input id="custTitle" required type="text" placeholder="e.g., Nani's Jain Methi Thepla" class="w-full px-3.5 py-2.5 rounded-xl m3-surface-low border m3-border text-xs font-semibold" />
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="text-[10px] font-extrabold uppercase m3-text-variant block mb-1">Cuisine</label>
+            <select id="custCuisine" class="w-full px-3 py-2.5 rounded-xl m3-surface-low border m3-border text-xs font-semibold">
+              <option>North Indian</option>
+              <option>Gujarati</option>
+              <option>South Indian</option>
+              <option>Indo-Chinese</option>
+              <option>Italian</option>
+              <option>Mexican</option>
+            </select>
+          </div>
+          <div>
+            <label class="text-[10px] font-extrabold uppercase m3-text-variant block mb-1">Time (Mins)</label>
+            <input id="custTime" type="number" value="20" min="5" max="120" class="w-full px-3 py-2.5 rounded-xl m3-surface-low border m3-border text-xs font-semibold" />
+          </div>
+        </div>
+        <div>
+          <label class="text-[10px] font-extrabold uppercase m3-text-variant block mb-1">Key Ingredients (comma-separated)</label>
+          <input id="custIngredients" required type="text" placeholder="besan, curd, green chili, coriander" class="w-full px-3.5 py-2.5 rounded-xl m3-surface-low border m3-border text-xs font-semibold" />
+        </div>
+        <div>
+          <label class="text-[10px] font-extrabold uppercase m3-text-variant block mb-1">Cooking Method</label>
+          <textarea id="custSteps" rows="2" required placeholder="Knead soft dough with curd & spices, roll thin, roast on tawa with ghee." class="w-full px-3.5 py-2.5 rounded-xl m3-surface-low border m3-border text-xs font-semibold"></textarea>
+        </div>
+        <button type="submit" class="m3-state w-full py-3 rounded-full m3-primary text-xs font-extrabold cursor-pointer">
+          Save to Cookbook
+        </button>
+      </form>
+    </div>
+
+    <!-- =================================================================== -->
+    <!-- MODAL 6: WEEKLY PLANNER PICKER SHEET                                -->
+    <!-- =================================================================== -->
+    <div
+      id="plannerPickModal"
+      onclick="closePlannerPickModal()"
+      class="hidden absolute inset-0 z-40 bg-black/60 backdrop-blur-xs flex items-end justify-center"
+    >
+      <div onclick="event.stopPropagation()" class="m3-surface-lowest rounded-t-[28px] w-full max-h-[75%] flex flex-col overflow-hidden shadow-2xl">
+        <div class="p-4 border-b m3-border flex items-center justify-between m3-surface-low">
+          <div>
+            <span class="text-[10px] font-extrabold uppercase m3-text-primary" id="plannerSlotLabel">Monday • Dinner</span>
+            <h3 class="font-display text-base font-bold">Choose a Recipe</h3>
+          </div>
+          <button onclick="closePlannerPickModal()" class="w-8 h-8 rounded-full flex items-center justify-center m3-text-variant cursor-pointer">
+            <span class="ms ms-md ms-outline">close</span>
+          </button>
+        </div>
+        <div id="plannerRecipeOptions" class="flex-1 overflow-y-auto no-scrollbar p-3 space-y-2"></div>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. REAL FLAT VECTOR FOOD SVG LIBRARY (NOTO / FLUENT STYLE — ANDROID & IOS)
+    // =========================================================================
+    const FOOD_SVGS = {
+      paneer: `<svg viewBox="0 0 24 24"><rect x="3" y="6" width="10" height="9" rx="2" fill="#FFFBEB" stroke="#D97706" stroke-width="1.5"/><rect x="11" y="9" width="10" height="9" rx="2" fill="#FEF3C7" stroke="#D97706" stroke-width="1.5"/><circle cx="7" cy="10" r="0.8" fill="#F59E0B"/><circle cx="15" cy="13" r="0.8" fill="#F59E0B"/></svg>`,
+      milk: `<svg viewBox="0 0 24 24"><path d="M7 4h10l-1.3 15.2A2 2 0 0 1 13.7 21h-3.4a2 2 0 0 1-2-1.8L7 4z" fill="#E0F2FE" stroke="#0284C7" stroke-width="1.5"/><path d="M7.5 10h9l-.8 9.2a1.5 1.5 0 0 1-1.5 1.3H9.8a1.5 1.5 0 0 1-1.5-1.3L7.5 10z" fill="#FFFFFF"/></svg>`,
+      curd: `<svg viewBox="0 0 24 24"><path d="M4 11h16a8 8 0 0 1-16 0z" fill="#2563EB"/><path d="M5 11c0-2.5 3.2-4 7-4s7 1.5 7 4H5z" fill="#FFFFFF" stroke="#93C5FD" stroke-width="1.2"/><path d="M15 4l3.5 5" stroke="#D97706" stroke-width="1.8" stroke-linecap="round"/></svg>`,
+      butter: `<svg viewBox="0 0 24 24"><ellipse cx="12" cy="17" rx="9.5" ry="3.5" fill="#E2E8F0"/><path d="M6 10l6-3 6 3v5l-6 3-6-3v-5z" fill="#FDE047" stroke="#CA8A04" stroke-width="1.3"/><path d="M6 10l6 3 6-3" stroke="#CA8A04" stroke-width="1.2" fill="none"/></svg>`,
+      cheese: `<svg viewBox="0 0 24 24"><path d="M3 16L14 5c3.8 1.5 6.5 4.8 7 9v4H3v-2z" fill="#FACC15" stroke="#CA8A04" stroke-width="1.4" stroke-linejoin="round"/><circle cx="10" cy="14" r="1.6" fill="#EAB308"/><circle cx="16" cy="15" r="1.3" fill="#EAB308"/><circle cx="14" cy="10" r="1.1" fill="#EAB308"/></svg>`,
+      fresh_cream: `<svg viewBox="0 0 24 24"><path d="M12 4c-3.5 3-6 5.2-6 8a6 6 0 0 0 12 0c0-2.8-2.5-5-6-8z" fill="#FFFBEB" stroke="#D97706" stroke-width="1.4"/><path d="M9 12.5c0-1.5 1.5-3 3-4.5" stroke="#F59E0B" stroke-width="1.4" stroke-linecap="round" fill="none"/></svg>`,
+
+      tomato: `<svg viewBox="0 0 24 24"><circle cx="12" cy="13.5" r="7.5" fill="#EF4444"/><path d="M12 6c-1.5-2-4-2-5-1 2 .5 3.5 1.8 4 3 1-1.2 2.5-2.5 5-3-1-1-2.5-1-4 1z" fill="#16A34A"/><path d="M12 4v3" stroke="#15803D" stroke-width="1.6" stroke-linecap="round"/><ellipse cx="9.2" cy="11" rx="1.3" ry="2.2" transform="rotate(-25 9.2 11)" fill="#FCA5A5" opacity="0.75"/></svg>`,
+      capsicum: `<svg viewBox="0 0 24 24"><path d="M8 8.5c-2.5 0-4 2-4 5.2C4 17.5 6.5 20 9.5 20c1.2 0 2-.5 2.5-.5s1.3.5 2.5.5c3 0 5.5-2.5 5.5-6.3 0-3.2-1.5-5.2-4-5.2-1.5 0-2.8.8-4 .8s-2.5-.8-4-.8z" fill="#16A34A"/><path d="M12 8.5V5c0-1 1-1.8 2-1.8" stroke="#15803D" stroke-width="2" stroke-linecap="round" fill="none"/><path d="M8.5 11v6M15.5 11v6" stroke="#22C55E" stroke-width="1.3" stroke-linecap="round"/></svg>`,
+      peas: `<svg viewBox="0 0 24 24"><path d="M4 17C5 9 11 5 20 5c-1 8-7 13-16 12z" fill="#22C55E" stroke="#15803D" stroke-width="1.3"/><circle cx="8.5" cy="14" r="2" fill="#86EFAC"/><circle cx="12.5" cy="11.5" r="2" fill="#86EFAC"/><circle cx="16" cy="8.5" r="1.7" fill="#86EFAC"/></svg>`,
+      cabbage: `<svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="7.5" fill="#4ADE80" stroke="#16A34A" stroke-width="1.4"/><path d="M7 11c2-2 8-2 10 0M6.5 15c3 2.5 8 2.5 11 0M12 6.5v13" stroke="#15803D" stroke-width="1.2" fill="none" stroke-linecap="round"/></svg>`,
+      sweet_corn: `<svg viewBox="0 0 24 24"><ellipse cx="12" cy="11" rx="4.2" ry="7.5" fill="#FACC15" stroke="#CA8A04" stroke-width="1.2"/><path d="M7 13c1 4.5 3.5 7 5 7s4-2.5 5-7c-1.8 2-3.5 3-5 3s-3.2-1-5-3z" fill="#16A34A"/><path d="M9.5 8h5M9 11h6M9.5 14h5" stroke="#EAB308" stroke-width="1.2"/></svg>`,
+      raw_banana: `<svg viewBox="0 0 24 24"><path d="M6 17c5 2 11-2 13-10l1.5 1C19 16 12 21 5 18.5L6 17z" fill="#84CC16" stroke="#4D7C0F" stroke-width="1.3"/><path d="M19 7l1.5-1.5" stroke="#365314" stroke-width="1.8" stroke-linecap="round"/></svg>`,
+      lauki: `<svg viewBox="0 0 24 24"><path d="M15.5 4.5c1.5-1 3.5.5 2.8 2.3-.7 1.8-2.3 3-2.5 4.8-.2 2.2.8 4.8-1.3 7-2.2 2.3-6 2.2-8.2 0-2.2-2.2-2.3-6 0-8.2 2.2-2.1 4.8-1.1 7-1.3 1.8-.2 3-1.8 4.8-2.5" fill="#86EFAC" stroke="#16A34A" stroke-width="1.4"/></svg>`,
+      lemon: `<svg viewBox="0 0 24 24"><ellipse cx="12" cy="12" rx="8" ry="6" transform="rotate(-25 12 12)" fill="#FDE047" stroke="#CA8A04" stroke-width="1.4"/><circle cx="5.2" cy="15.2" r="1.2" fill="#CA8A04"/><circle cx="18.8" cy="8.8" r="1.2" fill="#CA8A04"/></svg>`,
+
+      onion: `<svg viewBox="0 0 24 24"><path d="M12 4c0 2.5-6.5 4.5-6.5 10.5A6.5 6.5 0 0 0 12 21a6.5 6.5 0 0 0 6.5-6.5C18.5 8.5 12 6.5 12 4z" fill="#C026D3"/><path d="M12 4V2M10.5 3.5L9.5 2M13.5 3.5L14.5 2" stroke="#16A34A" stroke-width="1.5" stroke-linecap="round"/><path d="M12 6c-2.5 2.5-3.5 5.5-3.5 8.5M12 6c2.5 2.5 3.5 5.5 3.5 8.5" stroke="#F0ABFC" stroke-width="1.1" fill="none"/></svg>`,
+      garlic: `<svg viewBox="0 0 24 24"><path d="M12 4c-.5 2.5-6 4.2-6 10.2C6 17.8 8.7 20 12 20s6-2.2 6-5.8C18 8.2 12.5 6.5 12 4z" fill="#F5F5F4" stroke="#A8A29E" stroke-width="1.4"/><path d="M10 8.5c-1.2 2-1.5 5-1 8M14 8.5c1.2 2 1.5 5 1 8M12 6v13" stroke="#D6D3D1" stroke-width="1.2" fill="none"/></svg>`,
+      potato: `<svg viewBox="0 0 24 24"><path d="M6.5 9.5C8 6.5 13.5 5.5 17 7.5c3.2 1.8 3.5 6.5 1 9.5-2.5 3-8.5 3.5-11.5 1-2.8-2.3-1.5-5.5 0-8.5z" fill="#D97706" stroke="#92400E" stroke-width="1.3"/><circle cx="10" cy="11" r="0.9" fill="#78350F"/><circle cx="15" cy="13.5" r="0.9" fill="#78350F"/><circle cx="11.5" cy="15.5" r="0.8" fill="#78350F"/></svg>`,
+      ginger: `<svg viewBox="0 0 24 24"><path d="M5 15c0-2 2-3.5 4.5-3.5 1 0 1.5-2.5 3.5-2.5 1.8 0 2.5 1.5 2.5 2.5 1.8 0 3.5 1 3.5 2.8 0 2.2-2.2 3.7-5 3.7H9c-2.5 0-4-1.2-4-3z" fill="#EAB308" stroke="#A16207" stroke-width="1.4"/><path d="M9.5 13.5h3M13.5 15h2" stroke="#CA8A04" stroke-width="1.2" stroke-linecap="round"/></svg>`,
+      carrot: `<svg viewBox="0 0 24 24"><path d="M16.5 7.5c1.8 1.8 1.5 4.5-1 7L7 20l5.5-8.5c2.5-2.5 5.2-2.8 7-1z" fill="#F97316" stroke="#C2410C" stroke-width="1.2"/><path d="M16.5 7.5L19 4M16.5 7.5L16 3.5M16.5 7.5L20.5 7" stroke="#16A34A" stroke-width="1.6" stroke-linecap="round"/></svg>`,
+      green_chili: `<svg viewBox="0 0 24 24"><path d="M17.5 6.5c1 2.5-.5 8.5-6.5 12-2.5 1.4-5 1.2-5.5.2-.4-.8 1.5-2.2 3.8-4 4-3 5.5-6.5 6.2-8.5l2 .3z" fill="#16A34A" stroke="#14532D" stroke-width="1.2"/><path d="M16.5 6.5c.5-1.5 1.8-2.5 3-2.5" stroke="#15803D" stroke-width="1.8" stroke-linecap="round" fill="none"/></svg>`,
+      coriander: `<svg viewBox="0 0 24 24"><path d="M12 20V9" stroke="#15803D" stroke-width="1.7" stroke-linecap="round"/><circle cx="12" cy="7" r="3" fill="#22C55E"/><circle cx="8" cy="10.5" r="2.6" fill="#4ADE80"/><circle cx="16" cy="10.5" r="2.6" fill="#4ADE80"/><circle cx="9" cy="14.5" r="2.2" fill="#22C55E"/><circle cx="15" cy="14.5" r="2.2" fill="#22C55E"/></svg>`,
+      curry_leaves: `<svg viewBox="0 0 24 24"><path d="M6 19C9 14 14 9 19 5" stroke="#15803D" stroke-width="1.6" stroke-linecap="round" fill="none"/><ellipse cx="10" cy="11" rx="2.5" ry="1.3" transform="rotate(-35 10 11)" fill="#16A34A"/><ellipse cx="13.5" cy="8" rx="2.3" ry="1.2" transform="rotate(-35 13.5 8)" fill="#22C55E"/><ellipse cx="13" cy="14.5" rx="2.5" ry="1.3" transform="rotate(25 13 14.5)" fill="#16A34A"/><ellipse cx="16.5" cy="11.5" rx="2.3" ry="1.2" transform="rotate(25 16.5 11.5)" fill="#22C55E"/></svg>`,
+
+      cumin: `<svg viewBox="0 0 24 24"><path d="M4 13h16a8 8 0 0 1-16 0z" fill="#B45309"/><ellipse cx="12" cy="13" rx="8" ry="2.5" fill="#FEF3C7"/><ellipse cx="10" cy="12.5" rx="1.4" ry="0.6" transform="rotate(-20 10 12.5)" fill="#78350F"/><ellipse cx="14" cy="12.5" rx="1.4" ry="0.6" transform="rotate(25 14 12.5)" fill="#78350F"/><ellipse cx="12" cy="13.5" rx="1.4" ry="0.6" fill="#78350F"/></svg>`,
+      turmeric: `<svg viewBox="0 0 24 24"><path d="M4 14h16a8 8 0 0 1-16 0z" fill="#92400E"/><path d="M5.5 14c1.5-4.5 11.5-4.5 13 0H5.5z" fill="#F59E0B"/></svg>`,
+      red_chili: `<svg viewBox="0 0 24 24"><path d="M4 14h16a8 8 0 0 1-16 0z" fill="#7F1D1D"/><path d="M5.5 14c1.5-4.5 11.5-4.5 13 0H5.5z" fill="#DC2626"/></svg>`,
+      mustard_seeds: `<svg viewBox="0 0 24 24"><path d="M4 13h16a8 8 0 0 1-16 0z" fill="#78716C"/><ellipse cx="12" cy="13" rx="8" ry="2.5" fill="#F5F5F4"/><circle cx="9.5" cy="12.8" r="1.1" fill="#1C1917"/><circle cx="12.2" cy="12.3" r="1.1" fill="#44403C"/><circle cx="14.5" cy="13" r="1.1" fill="#1C1917"/><circle cx="11.5" cy="13.8" r="1.1" fill="#292524"/></svg>`,
+      hing: `<svg viewBox="0 0 24 24"><path d="M4 14h16a8 8 0 0 1-16 0z" fill="#A16207"/><path d="M6 14c1.5-3.5 10.5-3.5 12 0H6z" fill="#FDE68A"/></svg>`,
+      garam_masala: `<svg viewBox="0 0 24 24"><path d="M4 14h16a8 8 0 0 1-16 0z" fill="#451A03"/><path d="M5.5 14c1.5-4.5 11.5-4.5 13 0H5.5z" fill="#9A3412"/></svg>`,
+      kasuri_methi: `<svg viewBox="0 0 24 24"><path d="M4 14h16a8 8 0 0 1-16 0z" fill="#14532D"/><path d="M6 14c1.5-4 10.5-4 12 0H6z" fill="#4D7C0F"/></svg>`,
+      cashews: `<svg viewBox="0 0 24 24"><path d="M9 6c4.5 0 7.5 3 7.5 7 0 3.2-2.2 5.5-4.8 5.5-1.5 0-2.5-1-2.5-2.2 0-1.5 1.8-2 1.8-3.8 0-1.8-1.5-2.8-3.2-2.8-1.3 0-2.3-1-2.3-2C5.5 6.6 7 6 9 6z" fill="#FDE68A" stroke="#D97706" stroke-width="1.3"/></svg>`,
+      peanuts: `<svg viewBox="0 0 24 24"><path d="M9 6.5a3.2 3.2 0 0 1 5.5 2.2c0 1.2-.6 2-.6 3s.6 1.8.6 3A3.5 3.5 0 0 1 8 15c0-1.3.7-2.1.7-3.2S8 9.8 8 8.7A3 3 0 0 1 9 6.5z" transform="rotate(25 12 12)" fill="#D97706" stroke="#92400E" stroke-width="1.3"/></svg>`,
+      soy_sauce: `<svg viewBox="0 0 24 24"><path d="M9 4h6l1 4v11a2 2 0 0 1-2 2h-4a2 2 0 0 1-2-2V8l1-4z" fill="#1C1917" stroke="#44403C" stroke-width="1.3"/><rect x="9.5" y="3" width="5" height="2" rx="0.5" fill="#DC2626"/><rect x="8.5" y="11" width="7" height="4" fill="#FEF3C7"/></svg>`,
+      tomato_sauce: `<svg viewBox="0 0 24 24"><rect x="7" y="6" width="10" height="14" rx="2" fill="#DC2626"/><rect x="8.5" y="4" width="7" height="2.5" rx="1" fill="#16A34A"/><circle cx="12" cy="13" r="2.5" fill="#FCA5A5"/></svg>`,
+      oregano: `<svg viewBox="0 0 24 24"><rect x="8" y="6" width="8" height="14" rx="2" fill="#E2E8F0" stroke="#64748B" stroke-width="1.3"/><rect x="8.5" y="4" width="7" height="2.5" rx="1" fill="#15803D"/><circle cx="11" cy="12" r="1" fill="#16A34A"/><circle cx="13.5" cy="14" r="1" fill="#4D7C0F"/><circle cx="11" cy="16" r="1" fill="#16A34A"/></svg>`,
+      pav_bhaji_masala: `<svg viewBox="0 0 24 24"><path d="M4 14h16a8 8 0 0 1-16 0z" fill="#7C2D12"/><path d="M5.5 14c1.5-4.5 11.5-4.5 13 0H5.5z" fill="#EA580C"/></svg>`,
+
+      pasta: `<svg viewBox="0 0 24 24"><path d="M5 15c2-6 12-6 14 0" stroke="#F59E0B" stroke-width="3.2" stroke-linecap="round" fill="none"/><path d="M7 17c2-4 8-4 10 0" stroke="#FBBF24" stroke-width="2.8" stroke-linecap="round" fill="none"/></svg>`,
+      hakka_noodles: `<svg viewBox="0 0 24 24"><path d="M4 13h16a8 8 0 0 1-16 0z" fill="#DC2626"/><path d="M6 13c1-3 11-3 12 0" stroke="#FDE047" stroke-width="2.5" fill="none"/><path d="M5 7l14 3M5 9.5l14 .5" stroke="#78350F" stroke-width="1.4" stroke-linecap="round"/></svg>`,
+      rice: `<svg viewBox="0 0 24 24"><path d="M4 13h16a8 8 0 0 1-16 0z" fill="#0284C7"/><path d="M5.5 13c1.5-5 11.5-5 13 0H5.5z" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1.2"/></svg>`,
+      besan: `<svg viewBox="0 0 24 24"><path d="M6 7h12l1.5 12a2 2 0 0 1-2 2h-11a2 2 0 0 1-2-2L6 7z" fill="#FDE047" stroke="#CA8A04" stroke-width="1.4"/><path d="M8 7V5h8v2" stroke="#CA8A04" stroke-width="1.4" fill="none"/></svg>`,
+      maida: `<svg viewBox="0 0 24 24"><path d="M6 7h12l1.5 12a2 2 0 0 1-2 2h-11a2 2 0 0 1-2-2L6 7z" fill="#FAFAF9" stroke="#78716C" stroke-width="1.4"/><path d="M8 7V5h8v2" stroke="#78716C" stroke-width="1.4" fill="none"/></svg>`,
+      bread: `<svg viewBox="0 0 24 24"><path d="M5 10a4 4 0 0 1 2-3.5C8.5 5.5 15.5 5.5 17 6.5A4 4 0 0 1 19 10v8a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-8z" fill="#FDE68A" stroke="#B45309" stroke-width="1.5"/></svg>`,
+      tortilla: `<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8" fill="#FDE68A" stroke="#D97706" stroke-width="1.4"/><circle cx="9.5" cy="9.5" r="1" fill="#B45309" opacity="0.65"/><circle cx="14.5" cy="13" r="1.2" fill="#B45309" opacity="0.65"/><circle cx="10.5" cy="15" r="0.9" fill="#B45309" opacity="0.65"/></svg>`,
+      sabudana: `<svg viewBox="0 0 24 24"><circle cx="9" cy="9" r="2.8" fill="#FFFFFF" stroke="#94A3B8" stroke-width="1.3"/><circle cx="15.5" cy="9.5" r="2.8" fill="#FFFFFF" stroke="#94A3B8" stroke-width="1.3"/><circle cx="12" cy="15" r="2.8" fill="#FFFFFF" stroke="#94A3B8" stroke-width="1.3"/><circle cx="7.5" cy="15.5" r="2.2" fill="#FFFFFF" stroke="#94A3B8" stroke-width="1.3"/><circle cx="16.5" cy="15.5" r="2.2" fill="#FFFFFF" stroke="#94A3B8" stroke-width="1.3"/></svg>`,
+      kuttu: `<svg viewBox="0 0 24 24"><path d="M6 7h12l1.5 12a2 2 0 0 1-2 2h-11a2 2 0 0 1-2-2L6 7z" fill="#D6D3D1" stroke="#57534E" stroke-width="1.4"/><path d="M8 7V5h8v2" stroke="#57534E" stroke-width="1.4" fill="none"/></svg>`,
+    };
+
+    function renderFoodIcon(iconKey, size = 18) {
+      const svg = FOOD_SVGS[iconKey] || FOOD_SVGS.paneer;
+      return `<span class="food-svg" style="width:${size}px;height:${size}px;">${svg}</span>`;
+    }
+
+    // =========================================================================
+    // 2. INGREDIENT & MASALA DABBA CATALOG
+    // =========================================================================
+    const MASALA_DABBA_BOWLS = [
+      { id: 'cumin', label: 'Jeera', isCenter: true },
+      { id: 'turmeric', label: 'Haldi', angle: 0 },
+      { id: 'red_chili', label: 'Lal Mirch', angle: 60 },
+      { id: 'mustard_seeds', label: 'Rai', angle: 120 },
+      { id: 'hing', label: 'Hing', angle: 180 },
+      { id: 'garam_masala', label: 'Garam Masala', angle: 240 },
+      { id: 'kasuri_methi', label: 'Kasuri Methi', angle: 300 },
+    ];
+
+    const INGREDIENTS = [
+      // Dairy & Paneer
+      { id: 'paneer', name: 'Paneer', category: 'Dairy & Paneer', aisle: 'Dairy', isJainSafe: true, isVratSafe: true },
+      { id: 'milk', name: 'Milk', category: 'Dairy & Paneer', aisle: 'Dairy', isJainSafe: true, isVratSafe: true },
+      { id: 'curd', name: 'Curd / Yogurt', category: 'Dairy & Paneer', aisle: 'Dairy', isJainSafe: true, isVratSafe: true },
+      { id: 'butter', name: 'Butter / Ghee', category: 'Dairy & Paneer', aisle: 'Dairy', isJainSafe: true, isVratSafe: true },
+      { id: 'cheese', name: 'Cheese', category: 'Dairy & Paneer', aisle: 'Dairy', isJainSafe: true, isVratSafe: false },
+      { id: 'fresh_cream', name: 'Fresh Cream', category: 'Dairy & Paneer', aisle: 'Dairy', isJainSafe: true, isVratSafe: true },
+
+      // Vegetables
+      { id: 'tomato', name: 'Tomato', category: 'Vegetables', aisle: 'Produce', isJainSafe: true, isVratSafe: true },
+      { id: 'capsicum', name: 'Capsicum', category: 'Vegetables', aisle: 'Produce', isJainSafe: true, isVratSafe: false },
+      { id: 'peas', name: 'Green Peas', category: 'Vegetables', aisle: 'Produce', isJainSafe: true, isVratSafe: false },
+      { id: 'cabbage', name: 'Cabbage', category: 'Vegetables', aisle: 'Produce', isJainSafe: true, isVratSafe: false },
+      { id: 'sweet_corn', name: 'Sweet Corn', category: 'Vegetables', aisle: 'Produce', isJainSafe: true, isVratSafe: false },
+      { id: 'raw_banana', name: 'Raw Banana', category: 'Vegetables', aisle: 'Produce', isJainSafe: true, isVratSafe: true },
+      { id: 'lauki', name: 'Bottle Gourd', category: 'Vegetables', aisle: 'Produce', isJainSafe: true, isVratSafe: true },
+      { id: 'lemon', name: 'Lemon', category: 'Vegetables', aisle: 'Produce', isJainSafe: true, isVratSafe: true },
+
+      // Aromatics & Roots
+      { id: 'onion', name: 'Onion', category: 'Aromatics & Roots', aisle: 'Produce', isJainSafe: false, isVratSafe: false },
+      { id: 'garlic', name: 'Garlic', category: 'Aromatics & Roots', aisle: 'Produce', isJainSafe: false, isVratSafe: false },
+      { id: 'potato', name: 'Potato', category: 'Aromatics & Roots', aisle: 'Produce', isJainSafe: false, isVratSafe: true },
+      { id: 'ginger', name: 'Ginger', category: 'Aromatics & Roots', aisle: 'Produce', isJainSafe: false, isVratSafe: true },
+      { id: 'carrot', name: 'Carrot', category: 'Aromatics & Roots', aisle: 'Produce', isJainSafe: false, isVratSafe: false },
+      { id: 'green_chili', name: 'Green Chili', category: 'Aromatics & Roots', aisle: 'Produce', isJainSafe: true, isVratSafe: true },
+      { id: 'coriander', name: 'Coriander', category: 'Aromatics & Roots', aisle: 'Produce', isJainSafe: true, isVratSafe: true },
+      { id: 'curry_leaves', name: 'Curry Leaves', category: 'Aromatics & Roots', aisle: 'Produce', isJainSafe: true, isVratSafe: true },
+
+      // Spices, Nuts & Sauces
+      { id: 'garam_masala', name: 'Garam Masala', category: 'Spices & Sauces', aisle: 'Spices & Pantry', isJainSafe: true, isVratSafe: false },
+      { id: 'kasuri_methi', name: 'Kasuri Methi', category: 'Spices & Sauces', aisle: 'Spices & Pantry', isJainSafe: true, isVratSafe: false },
+      { id: 'hing', name: 'Hing', category: 'Spices & Sauces', aisle: 'Spices & Pantry', isJainSafe: true, isVratSafe: false },
+      { id: 'mustard_seeds', name: 'Mustard Seeds', category: 'Spices & Sauces', aisle: 'Spices & Pantry', isJainSafe: true, isVratSafe: false },
+      { id: 'cashews', name: 'Cashews', category: 'Spices & Sauces', aisle: 'Spices & Pantry', isJainSafe: true, isVratSafe: true },
+      { id: 'peanuts', name: 'Roasted Peanuts', category: 'Spices & Sauces', aisle: 'Spices & Pantry', isJainSafe: true, isVratSafe: true },
+      { id: 'soy_sauce', name: 'Soy Sauce', category: 'Spices & Sauces', aisle: 'Spices & Pantry', isJainSafe: true, isVratSafe: false },
+      { id: 'tomato_sauce', name: 'Tomato Puree', category: 'Spices & Sauces', aisle: 'Spices & Pantry', isJainSafe: true, isVratSafe: false },
+      { id: 'oregano', name: 'Oregano & Chili', category: 'Spices & Sauces', aisle: 'Spices & Pantry', isJainSafe: true, isVratSafe: false },
+      { id: 'pav_bhaji_masala', name: 'Pav Bhaji Masala', category: 'Spices & Sauces', aisle: 'Spices & Pantry', isJainSafe: true, isVratSafe: false },
+
+      // Grains, Flours & Fasting
+      { id: 'pasta', name: 'Pasta', category: 'Grains & Fasting', aisle: 'Spices & Pantry', isJainSafe: true, isVratSafe: false },
+      { id: 'hakka_noodles', name: 'Hakka Noodles', category: 'Grains & Fasting', aisle: 'Spices & Pantry', isJainSafe: true, isVratSafe: false },
+      { id: 'rice', name: 'Basmati Rice', category: 'Grains & Fasting', aisle: 'Spices & Pantry', isJainSafe: true, isVratSafe: false },
+      { id: 'besan', name: 'Besan Flour', category: 'Grains & Fasting', aisle: 'Spices & Pantry', isJainSafe: true, isVratSafe: false },
+      { id: 'maida', name: 'Maida / Flour', category: 'Grains & Fasting', aisle: 'Spices & Pantry', isJainSafe: true, isVratSafe: false },
+      { id: 'bread', name: 'Bread / Pav', category: 'Grains & Fasting', aisle: 'Spices & Pantry', isJainSafe: true, isVratSafe: false },
+      { id: 'tortilla', name: 'Roti / Tortilla', category: 'Grains & Fasting', aisle: 'Spices & Pantry', isJainSafe: true, isVratSafe: false },
+      { id: 'sabudana', name: 'Sabudana (Sago)', category: 'Grains & Fasting', aisle: 'Spices & Pantry', isJainSafe: true, isVratSafe: true },
+      { id: 'kuttu', name: 'Kuttu Flour', category: 'Grains & Fasting', aisle: 'Spices & Pantry', isJainSafe: true, isVratSafe: true },
+    ];
+
+    const PANTRY_STAPLES = [
+      { id: 'salt', name: 'Salt / Sendha Namak' },
+      { id: 'water', name: 'Water' },
+      { id: 'oil', name: 'Cooking Oil / Ghee' },
+      { id: 'turmeric', name: 'Turmeric (Haldi)' },
+      { id: 'cumin', name: 'Cumin (Jeera)' },
+      { id: 'red_chili', name: 'Red Chili (Lal Mirch)' },
+    ];
+
+    // =========================================================================
+    // 3. 15 CURATED INDIAN & FUSION RECIPES
+    // =========================================================================
+    const BASE_RECIPES = [
+      {
+        id: 'jain-kadai-paneer',
+        title: 'Jain Kadai Paneer & Capsicum',
+        cuisine: 'North Indian',
+        timeMins: 22,
+        isJain: true,
+        isVrat: false,
+        appliances: ['No Oven', 'One-Pot'],
+        pairing: 'Butter Tandoori Roti or Jeera Rice',
+        leftoverNext: 'Stuff leftover gravy into Desi Paneer Quesadillas tomorrow',
+        artIcon: 'skillet',
+        artTint: '#9C4221',
+        artBg: '#FFDBCF',
+        quantities: { paneer: '250g cubed', tomato: '3 pureed', capsicum: '1 cubed', butter: '2 tbsp', cashews: '10 soaked' },
+        ingredients: ['paneer', 'tomato', 'capsicum', 'butter', 'cashews'],
+        staples: ['salt', 'turmeric', 'cumin', 'red_chili', 'water'],
+        steps: [
+          { text: 'Blend chopped tomatoes and soaked cashews into a rich, smooth gravy base.', timerSec: 180 },
+          { text: 'Melt butter in a kadhai, crackle cumin seeds, and sauté diced capsicum on high heat for 2 minutes.', timerSec: 120 },
+          { text: 'Pour in tomato-cashew gravy with turmeric, red chili, and salt; simmer 5 minutes, fold in paneer cubes, and serve.', timerSec: 300 },
+        ]
+      },
+      {
+        id: 'capsicum-paneer-bhurji',
+        title: 'Quick Capsicum Paneer Bhurji',
+        cuisine: 'North Indian',
+        timeMins: 14,
+        isJain: true,
+        isVrat: false,
+        appliances: ['No Oven', 'One-Pot', 'Under 15m', 'Tiffin'],
+        pairing: 'Hot Ghee Phulkas or Toasted Pav',
+        leftoverNext: 'Use leftover bhurji as filling for Cafe Chilli Cheese Toast',
+        artIcon: 'soup_kitchen',
+        artTint: '#6B5E2F',
+        artBg: '#F5E2A7',
+        quantities: { paneer: '200g crumbled', tomato: '2 finely chopped', capsicum: '1/2 finely diced', butter: '1.5 tbsp' },
+        ingredients: ['paneer', 'tomato', 'capsicum', 'butter'],
+        staples: ['salt', 'turmeric', 'cumin', 'red_chili'],
+        steps: [
+          { text: 'Melt butter in a pan, crackle cumin seeds, and sauté finely diced capsicum and tomatoes for 3 minutes until soft.', timerSec: 180 },
+          { text: 'Add turmeric, red chili powder, salt, and crumbled paneer; toss gently for 3 minutes so paneer stays moist.', timerSec: 180 },
+        ]
+      },
+      {
+        id: 'jain-shahi-paneer',
+        title: 'Jain Shahi Paneer',
+        cuisine: 'North Indian',
+        timeMins: 25,
+        isJain: true,
+        isVrat: false,
+        appliances: ['No Oven', 'One-Pot'],
+        pairing: 'Lachha Paratha or Jeera Rice',
+        leftoverNext: 'Toss extra Shahi gravy with boiled pasta for Makhani Fusion Pasta',
+        artIcon: 'dinner_dining',
+        artTint: '#9C4221',
+        artBg: '#FFDBCF',
+        quantities: { paneer: '250g', tomato: '3 medium', cashews: '15 whole', fresh_cream: '3 tbsp', butter: '2 tbsp', kasuri_methi: '1 tsp' },
+        ingredients: ['paneer', 'tomato', 'cashews', 'fresh_cream', 'butter', 'kasuri_methi'],
+        staples: ['salt', 'turmeric', 'cumin', 'water'],
+        steps: [
+          { text: 'Simmer chopped tomatoes and soaked cashews in 1/2 cup water for 8 minutes, then blend into a velvety smooth puree.', timerSec: 480 },
+          { text: 'Melt butter in a kadhai, crackle cumin seeds, and pour in the tomato-cashew gravy along with turmeric and salt.', timerSec: 360 },
+          { text: 'Add cubed paneer, crushed kasuri methi, and fresh cream. Simmer gently for 3 minutes and serve warm.', timerSec: 180 },
+        ]
+      },
+      {
+        id: 'jain-white-sauce-pasta',
+        title: 'Jain White Sauce Pasta',
+        cuisine: 'Italian',
+        timeMins: 20,
+        isJain: true,
+        isVrat: false,
+        appliances: ['No Oven'],
+        pairing: 'Tawa Chilli Cheese Toast',
+        leftoverNext: 'Bake leftover pasta with extra cheese for Pasta Au Gratin',
+        artIcon: 'ramen_dining',
+        artTint: '#6B5E2F',
+        artBg: '#F5E2A7',
+        quantities: { pasta: '2 cups', milk: '1.5 cups', butter: '2 tbsp', maida: '1.5 tbsp', cheese: '1/2 cup grated', capsicum: '1/2 cup diced', sweet_corn: '1/3 cup', oregano: '1 tsp' },
+        ingredients: ['pasta', 'milk', 'butter', 'maida', 'cheese', 'capsicum', 'sweet_corn', 'oregano'],
+        staples: ['salt', 'water', 'oil'],
+        steps: [
+          { text: 'Boil pasta in salted water until al dente (8 minutes), then drain and reserve 1/4 cup pasta water.', timerSec: 480 },
+          { text: 'Sauté diced capsicum and sweet corn in 1 tsp butter for 2 minutes until bright and crisp-tender.', timerSec: 120 },
+          { text: 'Whisk maida in melted butter for 1 minute, slowly whisk in warm milk, melt in cheese and oregano, and toss with pasta.', timerSec: 240 },
+        ]
+      },
+      {
+        id: 'sabudana-khichdi',
+        title: 'Navratri Sabudana Khichdi',
+        cuisine: 'Gujarati',
+        timeMins: 18,
+        isJain: false,
+        isVrat: true,
+        appliances: ['No Oven', 'One-Pot', 'Tiffin'],
+        pairing: 'Roasted Jeera Curd (Dahi)',
+        leftoverNext: 'Bind leftover khichdi with mashed potato into Sabudana Vadas',
+        artIcon: 'bubble_chart',
+        artTint: '#6B5E2F',
+        artBg: '#F5E2A7',
+        quantities: { sabudana: '1 cup soaked', potato: '1 medium diced', peanuts: '1/3 cup crushed', green_chili: '2 chopped', curry_leaves: '8 leaves', lemon: '1 tbsp juice', coriander: '2 tbsp' },
+        ingredients: ['sabudana', 'potato', 'peanuts', 'green_chili', 'curry_leaves', 'lemon', 'coriander'],
+        staples: ['salt', 'oil', 'cumin'],
+        steps: [
+          { text: 'Toss drained, soaked sabudana pearls with coarsely crushed roasted peanuts and sendha namak so pearls stay separate.', timerSec: 120 },
+          { text: 'Heat ghee/oil, crackle cumin seeds, curry leaves, and green chilies; sauté diced potatoes for 5 minutes until golden.', timerSec: 300 },
+          { text: 'Fold in sabudana-peanut mix, cover and steam on lowest flame for 4 minutes until pearls turn translucent. Finish with lemon.', timerSec: 240 },
+        ]
+      },
+      {
+        id: 'capsicum-chilli-paneer',
+        title: 'Capsicum Chilli Paneer',
+        cuisine: 'Indo-Chinese',
+        timeMins: 18,
+        isJain: true,
+        isVrat: false,
+        appliances: ['No Oven', 'One-Pot'],
+        pairing: 'Veg Hakka Noodles',
+        leftoverNext: 'Wrap leftover Chilli Paneer in warm rotis for Frankie Rolls',
+        artIcon: 'takeout_dining',
+        artTint: '#9C4221',
+        artBg: '#FFDBCF',
+        quantities: { paneer: '250g cubed', capsicum: '1 large cubed', cabbage: '1/2 cup shredded', soy_sauce: '1.5 tbsp', tomato_sauce: '2 tbsp', green_chili: '2 slit', maida: '2 tbsp' },
+        ingredients: ['paneer', 'capsicum', 'cabbage', 'soy_sauce', 'tomato_sauce', 'green_chili', 'maida'],
+        staples: ['salt', 'oil', 'water'],
+        steps: [
+          { text: 'Coat paneer cubes lightly in maida and salt, then pan-fry in hot oil until golden and crisp on all sides.', timerSec: 240 },
+          { text: 'On high heat, toss diced capsicum, shredded cabbage, and slit green chilies for 2 minutes so veggies stay crunchy.', timerSec: 120 },
+          { text: 'Pour in soy sauce and tomato puree, toss crispy paneer cubes in the glossy glaze for 1 minute, and serve hot.', timerSec: 60 },
+        ]
+      },
+      {
+        id: 'kachcha-kela-sabzi',
+        title: 'Kachcha Kela Sukhi Sabzi',
+        cuisine: 'Gujarati',
+        timeMins: 18,
+        isJain: true,
+        isVrat: false,
+        appliances: ['No Oven', 'One-Pot', 'Tiffin'],
+        pairing: 'Phulka Roti & Gujarati Dal',
+        leftoverNext: 'Mash leftover banana sabzi into Jain Kachcha Kela Cutlets',
+        artIcon: 'eco',
+        artTint: '#1B6D38',
+        artBg: '#B9F3C4',
+        quantities: { raw_banana: '3 medium cubed', hing: '1/4 tsp', green_chili: '2 chopped', coriander: '3 tbsp', lemon: '1 tbsp' },
+        ingredients: ['raw_banana', 'hing', 'green_chili', 'coriander', 'lemon'],
+        staples: ['salt', 'oil', 'turmeric', 'cumin'],
+        steps: [
+          { text: 'Peel and dice raw bananas into cubes; soak in salted water for 5 minutes to prevent browning, then drain.', timerSec: 300 },
+          { text: 'Heat oil, crackle cumin seeds and hing, then add raw banana cubes, turmeric, and salt.', timerSec: 120 },
+          { text: 'Cover and cook on low flame for 8 minutes until fork-tender. Finish with fresh lemon juice and coriander.', timerSec: 480 },
+        ]
+      },
+      {
+        id: 'mumbai-jain-pav-bhaji',
+        title: 'Mumbai Jain Pav Bhaji',
+        cuisine: 'Gujarati',
+        timeMins: 28,
+        isJain: true,
+        isVrat: false,
+        appliances: ['No Oven'],
+        pairing: 'Butter-Toasted Masala Pav',
+        leftoverNext: 'Spread leftover bhaji on bread with cheese for Tawa Bhaji Sandwiches',
+        artIcon: 'lunch_dining',
+        artTint: '#9C4221',
+        artBg: '#FFDBCF',
+        quantities: { raw_banana: '2 boiled', lauki: '1 cup diced', tomato: '3 chopped', capsicum: '1 finely diced', peas: '1/2 cup', butter: '3 tbsp', pav_bhaji_masala: '2 tbsp', bread: '6 pav buns', lemon: '1 halved' },
+        ingredients: ['raw_banana', 'lauki', 'tomato', 'capsicum', 'peas', 'butter', 'pav_bhaji_masala', 'bread', 'lemon'],
+        staples: ['salt', 'turmeric', 'water'],
+        steps: [
+          { text: 'Pressure cook diced raw banana, bottle gourd (lauki), and green peas for 3 whistles until soft, then mash smooth.', timerSec: 600 },
+          { text: 'Melt generous butter on a wide tawa, sauté finely chopped capsicum and tomatoes until mushy, and stir in pav bhaji masala.', timerSec: 300 },
+          { text: 'Fold in mashed veggies, simmer with water for 5 minutes, and serve with butter-toasted pav and lemon wedges.', timerSec: 300 },
+        ]
+      },
+      {
+        id: 'khaman-dhokla',
+        title: 'Spongy Khaman Dhokla',
+        cuisine: 'Gujarati',
+        timeMins: 20,
+        isJain: true,
+        isVrat: false,
+        appliances: ['No Oven', 'Tiffin'],
+        pairing: 'Sweet & Spicy Green Chutney',
+        leftoverNext: 'Crumble leftover dhokla with tadka & sev for Sev Khamani',
+        artIcon: 'bakery_dining',
+        artTint: '#6B5E2F',
+        artBg: '#F5E2A7',
+        quantities: { besan: '1.5 cups', curd: '1/2 cup', mustard_seeds: '1 tsp', curry_leaves: '10 leaves', green_chili: '2 slit', lemon: '1 tbsp', coriander: '2 tbsp' },
+        ingredients: ['besan', 'curd', 'mustard_seeds', 'curry_leaves', 'green_chili', 'lemon', 'coriander'],
+        staples: ['salt', 'oil', 'turmeric', 'water'],
+        steps: [
+          { text: 'Whisk besan, curd, water, turmeric, lemon juice, and salt into a smooth batter; let rest 5 minutes.', timerSec: 300 },
+          { text: 'Pour into a greased steamer plate and steam on medium-high heat for 12 minutes until spongy.', timerSec: 720 },
+          { text: 'Crackle mustard seeds, curry leaves, and slit green chilies in 1 tbsp oil + 2 tbsp water, pour over cubed dhokla, and garnish.', timerSec: 120 },
+        ]
+      },
+      {
+        id: 'desi-paneer-quesadillas',
+        title: 'Desi Paneer Quesadillas',
+        cuisine: 'Mexican',
+        timeMins: 15,
+        isJain: true,
+        isVrat: false,
+        appliances: ['No Oven', 'Under 15m', 'Tiffin'],
+        pairing: 'Fresh Tomato Salsa',
+        artIcon: 'tapas',
+        artTint: '#9C4221',
+        artBg: '#FFDBCF',
+        quantities: { tortilla: '4 rotis/tortillas', paneer: '150g crumbled', cheese: '3/4 cup grated', capsicum: '1/2 cup diced', sweet_corn: '1/3 cup', tomato_sauce: '2 tbsp', butter: '1.5 tbsp', oregano: '1 tsp' },
+        ingredients: ['tortilla', 'paneer', 'cheese', 'capsicum', 'sweet_corn', 'tomato_sauce', 'butter', 'oregano'],
+        staples: ['salt'],
+        steps: [
+          { text: 'Mix crumbled paneer, finely diced capsicum, sweet corn, tomato puree, oregano, and salt in a bowl.', timerSec: 180 },
+          { text: 'Spread filling onto half of a roti/tortilla, top generously with grated cheese, and fold over.', timerSec: 120 },
+          { text: 'Toast on a buttered tawa for 2 minutes per side until golden crisp and cheese melts.', timerSec: 240 },
+        ]
+      },
+      {
+        id: 'aloo-matar',
+        title: 'Homestyle Aloo Matar',
+        cuisine: 'North Indian',
+        timeMins: 25,
+        isJain: false,
+        isVrat: false,
+        jainHint: 'Swap potatoes for raw banana cubes and omit onion, ginger & garlic; use tomato + hing + cumin tempering.',
+        appliances: ['No Oven', 'One-Pot'],
+        pairing: 'Hot Steamed Rice or Puri',
+        artIcon: 'soup_kitchen',
+        artTint: '#1B6D38',
+        artBg: '#B9F3C4',
+        quantities: { potato: '3 medium cubed', peas: '1 cup', tomato: '2 pureed', onion: '1 chopped', ginger: '1 tsp grated', garlic: '3 cloves', garam_masala: '1 tsp', coriander: '2 tbsp' },
+        ingredients: ['potato', 'peas', 'tomato', 'onion', 'ginger', 'garlic', 'garam_masala', 'coriander'],
+        staples: ['salt', 'oil', 'turmeric', 'cumin', 'water'],
+        steps: [
+          { text: 'Sauté finely chopped onions, ginger, and garlic in oil until golden brown, then add pureed tomatoes.', timerSec: 360 },
+          { text: 'Add cubed potatoes, green peas, turmeric, cumin, garam masala, and 1.5 cups water.', timerSec: 120 },
+          { text: 'Cover and simmer for 12 minutes until potatoes are tender and gravy thickens. Top with fresh coriander.', timerSec: 720 },
+        ]
+      },
+      {
+        id: 'paneer-butter-masala',
+        title: 'Paneer Butter Masala',
+        cuisine: 'North Indian',
+        timeMins: 28,
+        isJain: false,
+        isVrat: false,
+        jainHint: 'Omit onion, garlic & ginger; use Jain Shahi Paneer gravy base with cashews, tomato, butter & kasuri methi.',
+        appliances: ['No Oven'],
+        pairing: 'Butter Naan or Jeera Rice',
+        artIcon: 'skillet',
+        artTint: '#9C4221',
+        artBg: '#FFDBCF',
+        quantities: { paneer: '250g cubed', tomato: '4 medium', onion: '1 sliced', garlic: '4 cloves', ginger: '1 inch', butter: '3 tbsp', fresh_cream: '3 tbsp', cashews: '12 whole', kasuri_methi: '1 tsp' },
+        ingredients: ['paneer', 'tomato', 'onion', 'garlic', 'ginger', 'butter', 'fresh_cream', 'cashews', 'kasuri_methi'],
+        staples: ['salt', 'turmeric', 'water'],
+        steps: [
+          { text: 'Cook chopped tomatoes, onions, ginger, garlic, and cashews until soft, then blend into a smooth makhani puree.', timerSec: 480 },
+          { text: 'Simmer strained puree with generous butter, turmeric, and salt for 6 minutes until rich and glossy.', timerSec: 360 },
+          { text: 'Fold in soft paneer cubes, crushed kasuri methi, and fresh cream; simmer 2 minutes and serve.', timerSec: 120 },
+        ]
+      },
+      {
+        id: 'veg-hakka-noodles',
+        title: 'Street-Style Veg Hakka Noodles',
+        cuisine: 'Indo-Chinese',
+        timeMins: 20,
+        isJain: false,
+        isVrat: false,
+        jainHint: 'Skip carrot, onion & garlic; load up on crunchy shredded cabbage, capsicum, and sweet corn.',
+        appliances: ['No Oven', 'Tiffin'],
+        pairing: 'Capsicum Chilli Paneer',
+        artIcon: 'ramen_dining',
+        artTint: '#9C4221',
+        artBg: '#FFDBCF',
+        quantities: { hakka_noodles: '200g pack', cabbage: '1 cup shredded', capsicum: '1 julienned', carrot: '1 julienned', onion: '1 sliced', garlic: '1 tbsp minced', soy_sauce: '1.5 tbsp', green_chili: '2 slit' },
+        ingredients: ['hakka_noodles', 'cabbage', 'capsicum', 'carrot', 'onion', 'garlic', 'soy_sauce', 'green_chili'],
+        staples: ['salt', 'oil', 'water'],
+        steps: [
+          { text: 'Boil hakka noodles until just tender (6 minutes), rinse under cold water, and toss with 1 tsp oil.', timerSec: 360 },
+          { text: 'Stir-fry minced garlic, sliced onion, carrot, capsicum, and cabbage in a hot wok for 2 minutes.', timerSec: 120 },
+          { text: 'Add noodles, soy sauce, green chili, and salt; toss on high heat for 2 minutes and serve piping hot.', timerSec: 120 },
+        ]
+      },
+      {
+        id: 'margherita-pizza',
+        title: 'Tawa Margherita & Corn Pizza',
+        cuisine: 'Italian',
+        timeMins: 14,
+        isJain: true,
+        isVrat: false,
+        appliances: ['No Oven', 'Under 15m'],
+        pairing: 'Iced Lemon Tea',
+        artIcon: 'local_pizza',
+        artTint: '#9C4221',
+        artBg: '#FFDBCF',
+        quantities: { bread: '4 thick slices', cheese: '1 cup mozzarella', tomato: '1 sliced', capsicum: '1/2 diced', sweet_corn: '1/3 cup', tomato_sauce: '3 tbsp', butter: '1.5 tbsp', oregano: '1 tsp' },
+        ingredients: ['bread', 'cheese', 'tomato', 'capsicum', 'sweet_corn', 'tomato_sauce', 'butter', 'oregano'],
+        staples: ['salt'],
+        steps: [
+          { text: 'Spread butter and rich tomato puree onto thick bread slices or pizza base.', timerSec: 120 },
+          { text: 'Layer sliced tomatoes, diced capsicum, sweet corn, and grated mozzarella cheese, then sprinkle oregano.', timerSec: 120 },
+          { text: 'Cook covered on a low-flame tawa for 5 minutes until base is crisp and cheese bubbles.', timerSec: 300 },
+        ]
+      },
+      {
+        id: 'lemon-rice',
+        title: 'South Indian Lemon Rice',
+        cuisine: 'South Indian',
+        timeMins: 14,
+        isJain: true,
+        isVrat: false,
+        appliances: ['No Oven', 'One-Pot', 'Under 15m', 'Tiffin'],
+        pairing: 'Roasted Papad & Plain Curd',
+        artIcon: 'rice_bowl',
+        artTint: '#6B5E2F',
+        artBg: '#F5E2A7',
+        quantities: { rice: '2 cups cooked', mustard_seeds: '1 tsp', curry_leaves: '12 leaves', cashews: '12 halves', green_chili: '2 slit', lemon: '2 tbsp juice', coriander: '2 tbsp' },
+        ingredients: ['rice', 'mustard_seeds', 'curry_leaves', 'cashews', 'green_chili', 'lemon', 'coriander'],
+        staples: ['salt', 'oil', 'turmeric'],
+        steps: [
+          { text: 'Fluff cooked basmati rice and let it cool slightly so grains stay separate.', timerSec: 180 },
+          { text: 'Heat oil, crackle mustard seeds, curry leaves, cashews, slit green chilies, and turmeric.', timerSec: 120 },
+          { text: 'Gently fold tadka into rice with salt, fresh lemon juice, and chopped coriander.', timerSec: 120 },
+        ]
+      },
+    ];
+
+    const CUISINE_TABS = ['All', 'North Indian', 'South Indian', 'Gujarati', 'Indo-Chinese', 'Italian', 'Mexican'];
+    const APPLIANCE_TABS = ['All', 'No Oven', 'One-Pot', 'Under 15m', 'Tiffin'];
+    const DAYS_OF_WEEK = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+
+    const UNIT_DENSITY_GRAMS_PER_CUP = {
+      atta: { label: 'Whole Wheat Atta', grams: 120 },
+      besan: { label: 'Besan (Gram Flour)', grams: 95 },
+      rice: { label: 'Basmati Rice (Raw)', grams: 185 },
+      ghee: { label: 'Desi Ghee / Butter', grams: 225 },
+      paneer: { label: 'Crumbled Paneer', grams: 150 },
+      sugar: { label: 'Granulated Sugar', grams: 200 },
+    };
+
+    // =========================================================================
+    // 4. STATE MANAGEMENT & PERSISTENCE
+    // =========================================================================
+    const DEFAULT_STATE = {
+      platform: 'android',
+      activeTab: 'pantry',
+      pantrySelectMode: 'have',
+      selectedIngredients: ['paneer', 'tomato', 'capsicum', 'butter', 'cashews'],
+      expiringIngredients: ['paneer'],
+      excludedIngredients: [],
+      dietaryMode: 'standard',
+      readinessFilter: 'all',
+      selectedCuisine: 'All',
+      selectedAppliance: 'All',
+      savedRecipeIds: ['jain-kadai-paneer', 'jain-white-sauce-pasta', 'khaman-dhokla', 'lemon-rice'],
+      recipeCollections: {
+        'jain-kadai-paneer': 'Guest Menu',
+        'jain-white-sauce-pasta': 'Quick Dinners',
+        'khaman-dhokla': 'Quick Dinners',
+        'lemon-rice': 'Quick Dinners',
+      },
+      activeCollectionFilter: 'All Saved',
+      recipeNotes: {},
+      customRecipes: [],
+      grocerySubTab: 'list',
+      groceryItems: [
+        { id: 'fresh_cream', name: 'Fresh Cream', aisle: 'Dairy', checked: false },
+        { id: 'kasuri_methi', name: 'Kasuri Methi', aisle: 'Spices & Pantry', checked: false },
+      ],
+      weeklyPlan: {
+        Monday: 'jain-kadai-paneer',
+        Wednesday: 'jain-white-sauce-pasta',
+        Friday: 'khaman-dhokla',
+      },
+      assumedStaples: {
+        salt: true,
+        water: true,
+        oil: true,
+        turmeric: true,
+        cumin: true,
+        red_chili: true,
+      },
+      rescuedCount: 14,
+      savedRupees: 1150,
+      cookedJournal: [
+        { title: 'Jain Shahi Paneer', cuisine: 'North Indian', rating: 'Nailed It!', date: 'Yesterday', icon: 'dinner_dining' },
+        { title: 'Spongy Khaman Dhokla', cuisine: 'Gujarati', rating: 'Tasty', date: '2 days ago', icon: 'bakery_dining' },
+      ],
+    };
+
+    let appState = loadAppState();
+
+    let activeRecipeId = null;
+    let servingMultiplier = 1;
+    let isCookingMode = false;
+    let currentStepIndex = 0;
+    let checkedIngredientIds = new Set();
+    let activeTimers = [];
+    let globalTimerTicker = null;
+    let lastMatchCount = -1;
+
+    let swipeDeckQueue = [];
+    let celebSelectedRating = 'Nailed It!';
+
+    const ingredientById = Object.fromEntries(INGREDIENTS.map((i) => [i.id, i]));
+    const stapleById = Object.fromEntries(PANTRY_STAPLES.map((s) => [s.id, s]));
+
+    function getAllRecipes() {
+      return [...appState.customRecipes, ...BASE_RECIPES];
+    }
+
+    function loadAppState() {
+      try {
+        const raw = localStorage.getItem('skriti_m3_v1');
+        if (!raw) return { ...DEFAULT_STATE };
+        const parsed = JSON.parse(raw);
+        return {
+          ...DEFAULT_STATE,
+          ...parsed,
+          assumedStaples: { ...DEFAULT_STATE.assumedStaples, ...(parsed.assumedStaples || {}) },
+        };
+      } catch (e) {
+        return { ...DEFAULT_STATE };
+      }
+    }
+
+    function saveAppState() {
+      try {
+        localStorage.setItem('skriti_m3_v1', JSON.stringify(appState));
+      } catch (e) {}
+    }
+
+    // =========================================================================
+    // 5. PLATFORM SWITCHER & M3 NAVIGATION BAR
+    // =========================================================================
+    function setPlatform(platform) {
+      appState.platform = platform;
+      saveAppState();
+      applyPlatformUI();
+    }
+
+    function applyPlatformUI() {
+      const isAndroid = appState.platform === 'android';
+      const btnAndroid = document.getElementById('btnPlatformAndroid');
+      const btnIOS = document.getElementById('btnPlatformIOS');
+      const chassis = document.getElementById('phoneChassis');
+      const iosIsland = document.getElementById('iosDynamicIsland');
+      const androidPunch = document.getElementById('androidHolePunch');
+      const iosHome = document.getElementById('iosHomeBar');
+      const androidGesture = document.getElementById('androidGestureBar');
+      const statusTime = document.getElementById('statusTime');
+
+      if (isAndroid) {
+        btnAndroid.className = 'm3-state inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-bold transition cursor-pointer m3-primary whitespace-nowrap';
+        btnIOS.className = 'm3-state inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-bold transition cursor-pointer m3-text-variant whitespace-nowrap';
+        chassis.style.borderRadius = '36px';
+        androidPunch.classList.remove('hidden');
+        iosIsland.classList.add('hidden');
+        androidGesture.classList.remove('hidden');
+        iosHome.classList.add('hidden');
+        statusTime.textContent = '12:45';
+      } else {
+        btnIOS.className = 'm3-state inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-bold transition cursor-pointer m3-primary whitespace-nowrap';
+        btnAndroid.className = 'm3-state inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-bold transition cursor-pointer m3-text-variant whitespace-nowrap';
+        chassis.style.borderRadius = '50px';
+        iosIsland.classList.remove('hidden');
+        androidPunch.classList.add('hidden');
+        iosHome.classList.remove('hidden');
+        androidGesture.classList.add('hidden');
+        statusTime.textContent = '9:41';
+      }
+    }
+
+    function switchTab(tabName) {
+      const prevTab = appState.activeTab;
+      appState.activeTab = tabName;
+      saveAppState();
+
+      const tabs = ['pantry', 'recipes', 'grocery', 'journal', 'settings'];
+      tabs.forEach((t) => {
+        const cap = t.charAt(0).toUpperCase() + t.slice(1);
+        const sectionEl = document.getElementById(`tab${cap}`);
+        const pillEl = document.getElementById(`navPill${cap}`);
+        const iconEl = document.getElementById(`navIcon${cap}`);
+        const labelEl = document.getElementById(`navLabel${cap}`);
+
+        if (t === tabName) {
+          sectionEl.classList.remove('hidden');
+          pillEl.classList.remove('m3-nav-pill-active');
+          if (prevTab !== tabName) void pillEl.offsetWidth;
+          pillEl.classList.add('m3-nav-pill-active');
+          iconEl.classList.remove('ms-outline');
+          iconEl.classList.add('ms-fill');
+          labelEl.className = 'text-[11px] font-extrabold mt-1';
+        } else {
+          sectionEl.classList.add('hidden');
+          pillEl.classList.remove('m3-nav-pill-active');
+          iconEl.classList.remove('ms-fill');
+          iconEl.classList.add('ms-outline');
+          labelEl.className = 'text-[11px] font-semibold m3-text-variant mt-1';
+        }
+      });
+
+      document.getElementById('screenScrollArea').scrollTop = 0;
+      renderAll();
+    }
+
+    // M3 Radial Touch Ripple
+    document.addEventListener('pointerdown', (e) => {
+      const target = e.target.closest('.m3-state');
+      if (!target) return;
+
+      const rect = target.getBoundingClientRect();
+      const size = Math.max(rect.width, rect.height);
+      const wave = document.createElement('span');
+      wave.className = 'm3-ripple-wave';
+      wave.style.width = `${size}px`;
+      wave.style.height = `${size}px`;
+      wave.style.left = `${e.clientX - rect.left - size / 2}px`;
+      wave.style.top = `${e.clientY - rect.top - size / 2}px`;
+
+      target.appendChild(wave);
+      setTimeout(() => wave.remove(), 580);
+    });
+
+    let toastTimeout = null;
+    function showPhoneToast(msg) {
+      const el = document.getElementById('phoneToast');
+      document.getElementById('phoneToastMsg').textContent = msg;
+      el.classList.remove('opacity-0', 'translate-y-2');
+      el.classList.add('opacity-100', 'translate-y-0');
+
+      clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => {
+        el.classList.add('opacity-0', 'translate-y-2');
+        el.classList.remove('opacity-100', 'translate-y-0');
+      }, 2400);
+    }
+
+    // =========================================================================
+    // 6. MASALA DABBA WIDGET & PANTRY LOGIC
+    // =========================================================================
+    function isMasalaBowlActive(bowlId) {
+      if (stapleById[bowlId]) return !!appState.assumedStaples[bowlId];
+      return appState.selectedIngredients.includes(bowlId);
+    }
+
+    function toggleMasalaBowl(bowlId) {
+      if (stapleById[bowlId]) {
+        appState.assumedStaples[bowlId] = !appState.assumedStaples[bowlId];
+      } else {
+        handleIngredientTap(bowlId);
+        return;
+      }
+      saveAppState();
+      renderAll();
+    }
+
+    function toggleAllMasalaDabba() {
+      const allOn = MASALA_DABBA_BOWLS.every((b) => isMasalaBowlActive(b.id));
+      MASALA_DABBA_BOWLS.forEach((b) => {
+        if (stapleById[b.id]) {
+          appState.assumedStaples[b.id] = !allOn;
+        } else {
+          if (!allOn && !appState.selectedIngredients.includes(b.id)) {
+            appState.selectedIngredients.push(b.id);
+          } else if (allOn) {
+            appState.selectedIngredients = appState.selectedIngredients.filter((x) => x !== b.id);
+          }
+        }
+      });
+      saveAppState();
+      renderAll();
+      showPhoneToast(!allOn ? 'All 7 Masala Dabba bowls stocked!' : 'Emptied Masala Dabba bowls');
+    }
+
+    function renderMasalaDabba() {
+      const ringEl = document.getElementById('masalaDabbaRing');
+      if (!ringEl) return;
+
+      const radius = 76;
+      ringEl.innerHTML = MASALA_DABBA_BOWLS.map((bowl) => {
+        const active = isMasalaBowlActive(bowl.id);
+        let posStyle = '';
+        if (bowl.isCenter) {
+          posStyle = 'left: 50%; top: 50%; transform: translate(-50%, -50%);';
+        } else {
+          const rad = ((bowl.angle - 90) * Math.PI) / 180;
+          const x = Math.round(116 + radius * Math.cos(rad));
+          const y = Math.round(116 + radius * Math.sin(rad));
+          posStyle = `left: ${x}px; top: ${y}px; transform: translate(-50%, -50%);`;
+        }
+
+        return `
+          <button
+            onclick="toggleMasalaBowl('${bowl.id}')"
+            style="${posStyle} ${active ? 'border-color: var(--md-sys-color-primary);' : ''}"
+            class="m3-state absolute w-[64px] h-[64px] rounded-full m3-surface-lowest border-2 ${
+              active ? 'shadow-sm' : 'm3-border opacity-55'
+            } flex flex-col items-center justify-center p-1 transition active:scale-90 cursor-pointer"
+            title="Toggle ${bowl.label}"
+          >
+            ${renderFoodIcon(bowl.id, 22)}
+            <span class="text-[9px] font-extrabold leading-tight mt-0.5 text-center line-clamp-1">${bowl.label}</span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function setPantrySelectMode(mode) {
+      appState.pantrySelectMode = mode;
+      saveAppState();
+      renderPantryTab();
+    }
+
+    function handleIngredientTap(id) {
+      if (appState.pantrySelectMode === 'exclude') {
+        const exIdx = appState.excludedIngredients.indexOf(id);
+        if (exIdx >= 0) {
+          appState.excludedIngredients.splice(exIdx, 1);
+        } else {
+          appState.excludedIngredients.push(id);
+          appState.selectedIngredients = appState.selectedIngredients.filter((x) => x !== id);
+          appState.expiringIngredients = appState.expiringIngredients.filter((x) => x !== id);
+        }
+      } else {
+        const idx = appState.selectedIngredients.indexOf(id);
+        if (idx >= 0) {
+          appState.selectedIngredients.splice(idx, 1);
+          appState.expiringIngredients = appState.expiringIngredients.filter((x) => x !== id);
+        } else {
+          appState.selectedIngredients.push(id);
+          appState.excludedIngredients = appState.excludedIngredients.filter((x) => x !== id);
+        }
+      }
+      saveAppState();
+      renderAll();
+    }
+
+    function toggleExpiringStatus(id, event) {
+      if (event) event.stopPropagation();
+      const idx = appState.expiringIngredients.indexOf(id);
+      if (idx >= 0) {
+        appState.expiringIngredients.splice(idx, 1);
+        showPhoneToast(`Removed expiring boost from ${ingredientById[id]?.name}`);
+      } else {
+        appState.expiringIngredients.push(id);
+        showPhoneToast(`Prioritizing dishes using ${ingredientById[id]?.name}`);
+      }
+      saveAppState();
+      renderAll();
+    }
+
+    function clearAllIngredients() {
+      appState.selectedIngredients = [];
+      appState.expiringIngredients = [];
+      saveAppState();
+      renderAll();
+      showPhoneToast('Cleared kitchen basket');
+    }
+
+    function applyPreset(presetKey) {
+      const presets = {
+        hostel: ['bread', 'cheese', 'butter', 'tomato', 'capsicum', 'oregano', 'pasta', 'milk'],
+        full_home: ['paneer', 'tomato', 'capsicum', 'onion', 'garlic', 'ginger', 'potato', 'peas', 'butter', 'fresh_cream', 'cashews', 'garam_masala', 'kasuri_methi'],
+        pure_jain: ['paneer', 'tomato', 'capsicum', 'butter', 'cashews', 'raw_banana', 'lauki', 'peas', 'pav_bhaji_masala', 'bread', 'lemon'],
+        vrat: ['sabudana', 'potato', 'curd', 'peanuts', 'green_chili', 'lemon', 'coriander', 'kuttu', 'paneer', 'butter'],
+      };
+
+      if (presetKey === 'pure_jain' && appState.dietaryMode !== 'jain') {
+        appState.dietaryMode = 'jain';
+      } else if (presetKey === 'vrat' && appState.dietaryMode !== 'vrat') {
+        appState.dietaryMode = 'vrat';
+      }
+
+      let items = presets[presetKey] || [];
+      items = filterIdsByDietaryMode(items);
+      appState.selectedIngredients = [...items];
+      appState.expiringIngredients = items.length > 0 ? [items[0]] : [];
+      saveAppState();
+      renderAll();
+      showPhoneToast(`Loaded ${items.length} pantry ingredients`);
+    }
+
+    function filterIdsByDietaryMode(ids) {
+      return ids.filter((id) => {
+        const item = ingredientById[id];
+        if (!item) return true;
+        if (appState.dietaryMode === 'jain' && !item.isJainSafe) return false;
+        if (appState.dietaryMode === 'vrat' && !item.isVratSafe) return false;
+        return true;
+      });
+    }
+
+    function openVoiceModal() {
+      document.getElementById('voiceModal').classList.remove('hidden');
+    }
+    function closeVoiceModal() {
+      document.getElementById('voiceModal').classList.add('hidden');
+    }
+    function applyVoicePhrase(ids) {
+      const validIds = filterIdsByDietaryMode(ids);
+      const merged = new Set([...appState.selectedIngredients, ...validIds]);
+      appState.selectedIngredients = [...merged];
+      saveAppState();
+      closeVoiceModal();
+      renderAll();
+      showPhoneToast(`Added ${validIds.length} spoken ingredients!`);
+    }
+
+    function computeBestUnlockIngredient() {
+      const selectedSet = new Set(appState.selectedIngredients);
+      const excludedSet = new Set(appState.excludedIngredients);
+      if (selectedSet.size === 0) return null;
+
+      const candidateCounts = {};
+      getAllRecipes().forEach((recipe) => {
+        if (appState.dietaryMode === 'jain' && !recipe.isJain) return;
+        if (appState.dietaryMode === 'vrat' && !recipe.isVrat) return;
+        if (recipe.ingredients.some((id) => excludedSet.has(id))) return;
+
+        const missing = recipe.ingredients.filter((id) => !selectedSet.has(id));
+        if (missing.length === 1) {
+          const singleId = missing[0];
+          const item = ingredientById[singleId];
+          if (!item) return;
+          if (appState.dietaryMode === 'jain' && !item.isJainSafe) return;
+          if (appState.dietaryMode === 'vrat' && !item.isVratSafe) return;
+          candidateCounts[singleId] = (candidateCounts[singleId] || 0) + 1;
+        }
+      });
+
+      let bestId = null;
+      let bestCount = 0;
+      Object.entries(candidateCounts).forEach(([id, count]) => {
+        if (count > bestCount) {
+          bestId = id;
+          bestCount = count;
+        }
+      });
+
+      return bestId ? { id: bestId, count: bestCount, item: ingredientById[bestId] } : null;
+    }
+
+    // =========================================================================
+    // 7. DIETARY MODES & RANKING ENGINE
+    // =========================================================================
+    function setDietaryMode(mode) {
+      appState.dietaryMode = mode;
+      appState.selectedIngredients = filterIdsByDietaryMode(appState.selectedIngredients);
+      appState.expiringIngredients = filterIdsByDietaryMode(appState.expiringIngredients);
+      saveAppState();
+      renderAll();
+
+      if (mode === 'jain') showPhoneToast('Jain Mode ON — Root veggies & alliums hidden');
+      else if (mode === 'vrat') showPhoneToast('Navratri Vrat Mode ON — Fasting safe items only');
+      else showPhoneToast('Standard Diet Mode active');
+    }
+
+    function getRankedRecipes(ignoreReadiness = false) {
+      const selectedSet = new Set(appState.selectedIngredients);
+      const expiringSet = new Set(appState.expiringIngredients);
+      const excludedSet = new Set(appState.excludedIngredients);
+
+      return getAllRecipes()
+        .filter((recipe) => {
+          if (appState.dietaryMode === 'jain' && !recipe.isJain) return false;
+          if (appState.dietaryMode === 'vrat' && !recipe.isVrat) return false;
+          if (recipe.ingredients.some((id) => excludedSet.has(id))) return false;
+          if (appState.selectedCuisine !== 'All' && recipe.cuisine !== appState.selectedCuisine) return false;
+          if (
+            appState.selectedAppliance !== 'All' &&
+            !(recipe.appliances || []).includes(appState.selectedAppliance)
+          ) {
+            return false;
+          }
+          return true;
+        })
+        .map((recipe) => {
+          const unassumedStaples = (recipe.staples || []).filter((sId) => !appState.assumedStaples[sId]);
+          const requiredIds = [...recipe.ingredients, ...unassumedStaples];
+
+          const matchedIds = requiredIds.filter((id) => selectedSet.has(id));
+          const missingIds = requiredIds.filter((id) => !selectedSet.has(id));
+          const expiringMatchedIds = matchedIds.filter((id) => expiringSet.has(id));
+
+          return {
+            ...recipe,
+            requiredIds,
+            matchedIds,
+            missingIds,
+            expiringMatchedIds,
+          };
+        })
+        .filter((r) => {
+          if (ignoreReadiness || selectedSet.size === 0) return true;
+          if (appState.readinessFilter === 'ready') return r.missingIds.length === 0;
+          if (appState.readinessFilter === 'almost') return r.missingIds.length >= 1 && r.missingIds.length <= 2;
+          return true;
+        })
+        .sort((a, b) => {
+          if (b.expiringMatchedIds.length !== a.expiringMatchedIds.length) {
+            return b.expiringMatchedIds.length - a.expiringMatchedIds.length;
+          }
+          if (selectedSet.size > 0) {
+            const aHas = a.matchedIds.length > 0 ? 1 : 0;
+            const bHas = b.matchedIds.length > 0 ? 1 : 0;
+            if (bHas !== aHas) return bHas - aHas;
+          }
+          if (a.missingIds.length !== b.missingIds.length) {
+            return a.missingIds.length - b.missingIds.length;
+          }
+          if (b.matchedIds.length !== a.matchedIds.length) {
+            return b.matchedIds.length - a.matchedIds.length;
+          }
+          return a.timeMins - b.timeMins;
+        });
+    }
+
+    function pickSurpriseRecipe() {
+      const candidates = getRankedRecipes(true);
+      if (candidates.length === 0) {
+        showPhoneToast('No matching recipes for current filter');
+        return;
+      }
+      const pool = candidates.slice(0, Math.min(5, candidates.length));
+      const pick = pool[Math.floor(Math.random() * pool.length)];
+      openRecipeSheet(pick.id);
+    }
+
+    // =========================================================================
+    // 8. SWIPEABLE CARD DECK
+    // =========================================================================
+    function openSwipeDeckModal() {
+      const candidates = getRankedRecipes(true);
+      if (candidates.length === 0) {
+        showPhoneToast('No matching recipes available to swipe');
+        return;
+      }
+      swipeDeckQueue = [...candidates];
+      renderSwipeDeckStage();
+      document.getElementById('swipeDeckModal').classList.remove('hidden');
+    }
+
+    function closeSwipeDeckModal() {
+      document.getElementById('swipeDeckModal').classList.add('hidden');
+    }
+
+    function renderSwipeDeckStage() {
+      const stage = document.getElementById('swipeCardStage');
+      if (swipeDeckQueue.length === 0) {
+        stage.innerHTML = `
+          <div class="m3-surface-lowest rounded-[28px] p-6 text-center space-y-3 shadow-xl w-full">
+            <span class="ms ms-xl ms-fill m3-text-primary mx-auto">auto_awesome</span>
+            <h4 class="font-display text-lg font-bold">You browsed all matches!</h4>
+            <p class="text-xs m3-text-variant">Reload the deck or check your Saved Cookbook.</p>
+            <button onclick="openSwipeDeckModal()" class="m3-state px-4 py-2 rounded-full m3-primary text-xs font-extrabold cursor-pointer">Reload Deck</button>
+          </div>
+        `;
+        return;
+      }
+
+      const visible = swipeDeckQueue.slice(0, 2).reverse();
+      stage.innerHTML = visible
+        .map((r, idx) => {
+          const isTop = idx === visible.length - 1;
+          return `
+            <div
+              id="${isTop ? 'activeSwipeCard' : 'nextSwipeCard'}"
+              class="swipe-card absolute inset-0 rounded-[28px] m3-surface-lowest border m3-border shadow-2xl overflow-hidden flex flex-col justify-between transition-transform ${
+                isTop ? 'z-20 cursor-grab active:cursor-grabbing' : 'z-10 scale-95 opacity-85 translate-y-2'
+              }"
+            >
+              <div id="${isTop ? 'stampSave' : ''}" class="opacity-0 pointer-events-none absolute top-5 left-5 z-30 px-3 py-1 rounded-xl border-2 m3-jain-container font-extrabold text-xs -rotate-12" style="border-color: var(--md-sys-color-jain);">
+                SAVE
+              </div>
+              <div id="${isTop ? 'stampSkip' : ''}" class="opacity-0 pointer-events-none absolute top-5 right-5 z-30 px-3 py-1 rounded-xl border-2 font-extrabold text-xs rotate-12" style="background-color: var(--md-sys-color-error-container); color: var(--md-sys-color-on-error-container); border-color: var(--md-sys-color-error);">
+                SKIP
+              </div>
+
+              <div class="h-44 flex flex-col items-center justify-center p-4 relative" style="background-color: ${r.artBg}; color: ${r.artTint};">
+                <div class="w-16 h-16 rounded-3xl bg-white/80 flex items-center justify-center shadow-xs mb-2">
+                  <span class="ms ms-xl ms-fill">${r.artIcon}</span>
+                </div>
+                <span class="px-3 py-1 rounded-full bg-white/90 text-xs font-extrabold" style="color: var(--md-sys-color-on-surface);">${r.cuisine} • ${r.timeMins}m</span>
+              </div>
+
+              <div class="p-4 space-y-2 flex-1 flex flex-col justify-between">
+                <div>
+                  <h4 class="font-display text-lg font-bold leading-snug">${r.title}</h4>
+                  <p class="text-[11px] m3-text-variant mt-1">
+                    ${r.missingIds.length === 0 ? 'Ready with your current pantry!' : `Needs ${r.missingIds.length} more ingredient(s)`}
+                  </p>
+                </div>
+                <div class="text-[10px] m3-text-variant font-semibold text-center pt-2 border-t m3-border">
+                  &larr; Drag left to skip • Drag right to save &rarr;
+                </div>
+              </div>
+            </div>
+          `;
+        })
+        .join('');
+
+      attachSwipeGestures();
+    }
+
+    function attachSwipeGestures() {
+      const card = document.getElementById('activeSwipeCard');
+      if (!card) return;
+
+      let startX = 0;
+      let currentX = 0;
+      let isDragging = false;
+
+      const stampSave = document.getElementById('stampSave');
+      const stampSkip = document.getElementById('stampSkip');
+
+      const onStart = (clientX) => {
+        isDragging = true;
+        startX = clientX;
+        card.style.transition = 'none';
+      };
+
+      const onMove = (clientX) => {
+        if (!isDragging) return;
+        currentX = clientX - startX;
+        card.style.transform = `translateX(${currentX}px) rotate(${currentX * 0.06}deg)`;
+
+        if (currentX > 25 && stampSave) {
+          stampSave.style.opacity = Math.min(1, (currentX - 25) / 70);
+          if (stampSkip) stampSkip.style.opacity = 0;
+        } else if (currentX < -25 && stampSkip) {
+          stampSkip.style.opacity = Math.min(1, (-currentX - 25) / 70);
+          if (stampSave) stampSave.style.opacity = 0;
+        } else {
+          if (stampSave) stampSave.style.opacity = 0;
+          if (stampSkip) stampSkip.style.opacity = 0;
+        }
+      };
+
+      const onEnd = () => {
+        if (!isDragging) return;
+        isDragging = false;
+        card.style.transition = 'transform 0.28s cubic-bezier(0.2, 0, 0, 1), opacity 0.28s ease';
+
+        if (currentX > 85) triggerDeckSwipe('right');
+        else if (currentX < -85) triggerDeckSwipe('left');
+        else {
+          card.style.transform = 'translateX(0px) rotate(0deg)';
+          if (stampSave) stampSave.style.opacity = 0;
+          if (stampSkip) stampSkip.style.opacity = 0;
+        }
+        currentX = 0;
+      };
+
+      card.addEventListener('mousedown', (e) => onStart(e.clientX));
+      window.addEventListener('mousemove', (e) => onMove(e.clientX));
+      window.addEventListener('mouseup', onEnd);
+
+      card.addEventListener('touchstart', (e) => onStart(e.touches[0].clientX), { passive: true });
+      card.addEventListener('touchmove', (e) => onMove(e.touches[0].clientX), { passive: true });
+      card.addEventListener('touchend', onEnd);
+    }
+
+    function triggerDeckSwipe(direction) {
+      if (swipeDeckQueue.length === 0) return;
+      const card = document.getElementById('activeSwipeCard');
+      const topRecipe = swipeDeckQueue[0];
+
+      if (card) {
+        card.style.transition = 'transform 0.3s ease, opacity 0.3s ease';
+        card.style.transform =
+          direction === 'right' ? 'translateX(360px) rotate(22deg)' : 'translateX(-360px) rotate(-22deg)';
+        card.style.opacity = '0';
+      }
+
+      if (direction === 'right' && topRecipe) {
+        if (!appState.savedRecipeIds.includes(topRecipe.id)) {
+          appState.savedRecipeIds.unshift(topRecipe.id);
+          saveAppState();
+          renderJournalTab();
+        }
+        showPhoneToast(`Saved "${topRecipe.title}"`);
+      }
+
+      setTimeout(() => {
+        swipeDeckQueue.shift();
+        renderSwipeDeckStage();
+      }, 240);
+    }
+
+    function cookCurrentDeckCard() {
+      if (swipeDeckQueue.length === 0) return;
+      const id = swipeDeckQueue[0].id;
+      closeSwipeDeckModal();
+      openRecipeSheet(id);
+    }
+
+    // =========================================================================
+    // 9. RENDERING ALL 5 TABS
+    // =========================================================================
+    function renderHeaderAndBadges() {
+      const modeBadge = document.getElementById('headerModeBadge');
+      const modeIcon = document.getElementById('headerModeIcon');
+      const modeText = document.getElementById('headerModeText');
+      document.getElementById('headerPantryCount').textContent = appState.selectedIngredients.length;
+      document.getElementById('topRescuedCount').textContent = appState.rescuedCount;
+      document.getElementById('topSavedRupees').textContent = `₹${appState.savedRupees.toLocaleString('en-IN')}`;
+
+      if (appState.dietaryMode === 'jain') {
+        modeBadge.classList.remove('hidden');
+        modeBadge.classList.add('inline-flex');
+        modeBadge.className = 'm3-state inline-flex items-center gap-1 px-2.5 py-1.5 rounded-full m3-jain-container text-[10px] font-extrabold cursor-pointer whitespace-nowrap';
+        modeIcon.textContent = 'eco';
+        modeText.textContent = 'Jain Mode';
+      } else if (appState.dietaryMode === 'vrat') {
+        modeBadge.classList.remove('hidden');
+        modeBadge.classList.add('inline-flex');
+        modeBadge.className = 'm3-state inline-flex items-center gap-1 px-2.5 py-1.5 rounded-full m3-tertiary-container text-[10px] font-extrabold cursor-pointer whitespace-nowrap';
+        modeIcon.textContent = 'spa';
+        modeText.textContent = 'Vrat Mode';
+      } else {
+        modeBadge.classList.add('hidden');
+        modeBadge.classList.remove('inline-flex');
+      }
+
+      const ranked = getRankedRecipes(true);
+      const readyCount =
+        appState.selectedIngredients.length > 0
+          ? ranked.filter((r) => r.matchedIds.length > 0 && r.missingIds.length <= 2).length
+          : ranked.length;
+
+      document.getElementById('navRecipeBadge').textContent = readyCount;
+
+      const matchCountEl = document.getElementById('pantryLiveMatchCount');
+      if (matchCountEl) {
+        matchCountEl.textContent = readyCount;
+        if (lastMatchCount !== -1 && lastMatchCount !== readyCount) {
+          matchCountEl.classList.remove('odometer-tick');
+          void matchCountEl.offsetWidth;
+          matchCountEl.classList.add('odometer-tick');
+        }
+        lastMatchCount = readyCount;
+      }
+    }
+
+    function renderPantryTab() {
+      renderMasalaDabba();
+
+      const query = document.getElementById('pantrySearchInput').value.trim().toLowerCase();
+      document.getElementById('clearPantrySearchBtn').classList.toggle('hidden', query.length === 0);
+
+      // Basket Chips with Real Food Vectors
+      const basketEl = document.getElementById('selectedIngredientsChips');
+      document.getElementById('basketCountLabel').textContent = appState.selectedIngredients.length;
+      const expiringSet = new Set(appState.expiringIngredients);
+
+      if (appState.selectedIngredients.length === 0) {
+        basketEl.innerHTML = `<span class="text-[11px] m3-text-variant italic">Tap Masala Dabba bowls, ingredients below, or Voice mic</span>`;
+      } else {
+        basketEl.innerHTML = appState.selectedIngredients
+          .map((id) => {
+            const item = ingredientById[id];
+            if (!item) return '';
+            const isExp = expiringSet.has(id);
+            return `
+              <div class="animate-spring inline-flex items-center rounded-full ${
+                isExp ? 'm3-tertiary-container font-extrabold' : 'm3-secondary-container font-bold'
+              } text-[11px] overflow-hidden">
+                <button onclick="handleIngredientTap('${id}')" class="pl-2.5 pr-2 py-1 inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap">
+                  ${renderFoodIcon(id, 15)}
+                  <span>${item.name}</span>
+                </button>
+                <button
+                  onclick="toggleExpiringStatus('${id}', event)"
+                  title="Mark as expiring soon"
+                  class="px-2 py-1 bg-black/10 hover:bg-black/20 inline-flex items-center justify-center cursor-pointer"
+                >
+                  <span class="ms ms-xs ${isExp ? 'ms-fill' : 'ms-outline'}">schedule</span>
+                </button>
+              </div>
+            `;
+          })
+          .join('');
+      }
+
+      // Segmented Button state
+      const isExcludeMode = appState.pantrySelectMode === 'exclude';
+      document.getElementById('btnModeHave').className = `m3-state inline-flex items-center justify-center gap-1.5 text-[11px] font-extrabold transition cursor-pointer border-r border-[#85736E] whitespace-nowrap ${
+        !isExcludeMode ? 'm3-secondary-container' : 'm3-text-variant'
+      }`;
+      document.getElementById('btnModeExclude').className = `m3-state inline-flex items-center justify-center gap-1.5 text-[11px] font-extrabold transition cursor-pointer whitespace-nowrap ${
+        isExcludeMode ? 'm3-primary' : 'm3-text-variant'
+      }`;
+      document.getElementById('excludedCountLabel').textContent = appState.excludedIngredients.length;
+
+      document.querySelector('#btnModeHave .ms').textContent = !isExcludeMode ? 'check' : 'add_circle';
+      document.querySelector('#btnModeExclude .ms').textContent = isExcludeMode ? 'check' : 'block';
+
+      const excludedStrip = document.getElementById('excludedStrip');
+      if (appState.excludedIngredients.length > 0) {
+        excludedStrip.classList.remove('hidden');
+        document.getElementById('excludedChipsList').innerHTML = appState.excludedIngredients
+          .map((id) => {
+            const it = ingredientById[id];
+            return it
+              ? `<button onclick="appState.excludedIngredients=appState.excludedIngredients.filter(x=>x!=='${id}'); saveAppState(); renderAll();" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-white/80 text-[10px] font-extrabold cursor-pointer">${renderFoodIcon(id, 13)}<span>${it.name}</span><span class="ms ms-xs ms-outline">close</span></button>`
+              : '';
+          })
+          .join('');
+      } else {
+        excludedStrip.classList.add('hidden');
+      }
+
+      const noticeEl = document.getElementById('pantryDietaryNotice');
+      const noticeText = document.getElementById('pantryDietaryNoticeText');
+      if (appState.dietaryMode === 'jain') {
+        noticeEl.classList.remove('hidden');
+        noticeEl.className = 'px-3.5 py-2.5 rounded-2xl m3-jain-container flex items-center justify-between gap-2';
+        noticeText.textContent = 'Jain Mode ON — Root veggies & alliums hidden';
+      } else if (appState.dietaryMode === 'vrat') {
+        noticeEl.classList.remove('hidden');
+        noticeEl.className = 'px-3.5 py-2.5 rounded-2xl m3-tertiary-container flex items-center justify-between gap-2';
+        noticeText.textContent = 'Navratri Vrat Mode ON — Fasting items only';
+      } else {
+        noticeEl.classList.add('hidden');
+      }
+
+      // Categorized M3 Input/Filter Chips with Real Flat Vector Food Icons
+      const categories = ['Dairy & Paneer', 'Vegetables', 'Aromatics & Roots', 'Spices & Sauces', 'Grains & Fasting'];
+      const selectedSet = new Set(appState.selectedIngredients);
+      const excludedSet = new Set(appState.excludedIngredients);
+
+      let html = '';
+      categories.forEach((cat, catIdx) => {
+        const items = INGREDIENTS.filter((item) => {
+          if (item.category !== cat) return false;
+          if (appState.dietaryMode === 'jain' && !item.isJainSafe) return false;
+          if (appState.dietaryMode === 'vrat' && !item.isVratSafe) return false;
+          if (query && !item.name.toLowerCase().includes(query)) return false;
+          return true;
+        });
+
+        if (items.length === 0) return;
+
+        html += `
+          <div class="stagger-item" style="animation-delay: ${catIdx * 40}ms;">
+            <div class="flex items-center justify-between mb-2">
+              <h3 class="text-[11px] font-bold uppercase tracking-wider m3-text-variant">${cat}</h3>
+              <span class="text-[10px] font-bold m3-text-variant">${items.length}</span>
+            </div>
+            <div class="flex flex-wrap gap-1.5">
+              ${items
+                .map((item) => {
+                  const isSel = selectedSet.has(item.id);
+                  const isEx = excludedSet.has(item.id);
+                  let cls = 'm3-surface-lowest border m3-border';
+                  if (isSel) cls = 'm3-secondary-container border-transparent font-extrabold';
+                  if (isEx) cls = 'border-transparent line-through opacity-75';
+
+                  return `
+                    <button
+                      onclick="handleIngredientTap('${item.id}')"
+                      style="${isEx ? 'background-color: var(--md-sys-color-error-container); color: var(--md-sys-color-on-error-container);' : ''}"
+                      class="m3-state m3-pressable h-8.5 py-1.5 px-3 rounded-xl text-[11px] font-semibold inline-flex items-center gap-1.5 cursor-pointer ${cls}"
+                    >
+                      ${renderFoodIcon(item.id, 17)}
+                      <span>${item.name}</span>
+                      ${isSel ? `<span class="ms ms-xs ms-fill m3-text-primary animate-spring">check_circle</span>` : ''}
+                    </button>
+                  `;
+                })
+                .join('')}
+            </div>
+          </div>
+        `;
+      });
+
+      document.getElementById('pantryCategoriesList').innerHTML =
+        html || `<div class="p-6 text-center text-xs m3-text-variant m3-surface-lowest rounded-2xl border m3-border">No matching ingredients found.</div>`;
+    }
+
+    function setReadinessFilter(val) {
+      appState.readinessFilter = val;
+      saveAppState();
+      renderRecipesTab();
+    }
+
+    function renderRecipeCardHTML(recipe, index = 0) {
+      const hasBasket = appState.selectedIngredients.length > 0;
+      const missingCount = recipe.missingIds.length;
+      const isSaved = appState.savedRecipeIds.includes(recipe.id);
+      const hasExpiringBoost = recipe.expiringMatchedIds && recipe.expiringMatchedIds.length > 0;
+
+      let statusPill = '';
+      if (!hasBasket) {
+        statusPill = `<span class="px-2.5 py-0.5 rounded-full m3-surface-container text-[10px] font-bold whitespace-nowrap">${recipe.requiredIds.length} items</span>`;
+      } else if (missingCount === 0) {
+        statusPill = `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full m3-jain-container text-[10px] font-extrabold whitespace-nowrap"><span class="ms ms-xs ms-fill">check_circle</span>Ready Now</span>`;
+      } else if (missingCount === 1) {
+        const mItem = ingredientById[recipe.missingIds[0]] || stapleById[recipe.missingIds[0]];
+        statusPill = `<span class="px-2.5 py-0.5 rounded-full m3-tertiary-container text-[10px] font-extrabold whitespace-nowrap">Need 1: ${mItem ? mItem.name : recipe.missingIds[0]}</span>`;
+      } else {
+        statusPill = `<span class="px-2.5 py-0.5 rounded-full m3-surface-container m3-text-variant text-[10px] font-bold whitespace-nowrap">Missing ${missingCount}</span>`;
+      }
+
+      return `
+        <article
+          onclick="openRecipeSheet('${recipe.id}')"
+          style="animation-delay: ${Math.min(index * 45, 250)}ms;"
+          class="stagger-item m3-state m3-surface-lowest rounded-3xl border m3-border overflow-hidden cursor-pointer active:scale-[0.99]"
+        >
+          <div class="px-3.5 py-3 flex items-center justify-between gap-2.5 border-b m3-border" style="background-color: ${recipe.artBg}40;">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <div class="w-11 h-11 rounded-2xl flex items-center justify-center shrink-0" style="background-color: ${recipe.artBg}; color: ${recipe.artTint};">
+                <span class="ms ms-lg ms-fill">${recipe.artIcon}</span>
+              </div>
+              <div class="min-w-0">
+                <div class="flex items-center gap-1 flex-wrap">
+                  <span class="px-2 py-0.5 rounded-md m3-surface-lowest text-[10px] font-bold">${recipe.cuisine}</span>
+                  ${
+                    recipe.isJain
+                      ? `<span class="px-1.5 py-0.5 rounded-md m3-jain-container text-[9px] font-extrabold uppercase">JAIN</span>`
+                      : recipe.isVrat
+                      ? `<span class="px-1.5 py-0.5 rounded-md m3-tertiary-container text-[9px] font-extrabold uppercase">VRAT</span>`
+                      : `<span class="px-1.5 py-0.5 rounded-md m3-surface-highest text-[9px] font-extrabold uppercase">VEG</span>`
+                  }
+                  ${
+                    hasExpiringBoost
+                      ? `<span class="px-1.5 py-0.5 rounded-md m3-primary text-[9px] font-extrabold">Use First</span>`
+                      : ''
+                  }
+                </div>
+                <h3 class="font-display text-[16px] font-bold leading-snug mt-0.5 truncate">
+                  ${recipe.title}
+                </h3>
+              </div>
+            </div>
+
+            <button
+              onclick="toggleBookmark('${recipe.id}', event)"
+              aria-label="${isSaved ? 'Remove bookmark' : 'Save recipe'}"
+              class="m3-state w-10 h-10 rounded-full m3-surface-lowest border m3-border flex items-center justify-center cursor-pointer shrink-0 ${
+                isSaved ? 'm3-text-primary' : 'm3-text-variant'
+              }"
+            >
+              <span class="ms ms-md ${isSaved ? 'ms-fill bookmark-pop' : 'ms-outline'}">bookmark</span>
+            </button>
+          </div>
+
+          <div class="px-3.5 py-2.5 space-y-1.5">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-1.5 text-[11px] font-semibold m3-text-variant">
+                <span class="ms ms-xs ms-outline">schedule</span>
+                <span>${recipe.timeMins}m</span>
+                <span>•</span>
+                <span>${recipe.matchedIds.length}/${recipe.requiredIds.length} matched</span>
+              </div>
+              ${statusPill}
+            </div>
+
+            ${
+              recipe.leftoverNext
+                ? `<div class="text-[10px] font-semibold m3-surface-low px-2.5 py-1.5 rounded-xl flex items-center gap-1.5 truncate m3-text-primary">
+                    <span class="ms ms-xs ms-outline shrink-0">recycling</span>
+                    <span class="truncate">${recipe.leftoverNext}</span>
+                  </div>`
+                : ''
+            }
+          </div>
+        </article>
+      `;
+    }
+
+    function renderRecipesTab() {
+      const insight = computeBestUnlockIngredient();
+      const insightEl = document.getElementById('unlockInsightBanner');
+      if (insight && insight.item) {
+        insightEl.classList.remove('hidden');
+        insightEl.innerHTML = `
+          <div class="flex items-center justify-between gap-2.5">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <div class="w-9 h-9 rounded-2xl m3-surface-lowest flex items-center justify-center shrink-0">
+                ${renderFoodIcon(insight.id, 22)}
+              </div>
+              <div class="min-w-0">
+                <span class="text-[9px] font-extrabold uppercase tracking-wider opacity-75 block">Smart Pantry Boost</span>
+                <p class="text-xs font-bold leading-snug truncate">
+                  Add <span class="underline">${insight.item.name}</span> to unlock <strong>+${insight.count}</strong> ready ${insight.count === 1 ? 'dish' : 'dishes'}
+                </p>
+              </div>
+            </div>
+            <button
+              onclick="handleIngredientTap('${insight.id}')"
+              class="m3-state px-3.5 py-1.5 rounded-full m3-primary text-[11px] font-extrabold inline-flex items-center gap-1 shrink-0 cursor-pointer whitespace-nowrap"
+            >
+              <span class="ms ms-xs ms-fill">add</span>
+              <span>Add</span>
+            </button>
+          </div>
+        `;
+      } else {
+        insightEl.classList.add('hidden');
+      }
+
+      ['all', 'ready', 'almost'].forEach((k) => {
+        const cap = k.charAt(0).toUpperCase() + k.slice(1);
+        const btn = document.getElementById(`readyBtn${cap}`);
+        btn.className = `m3-state flex-1 h-full text-[10px] font-extrabold transition cursor-pointer ${k !== 'almost' ? 'border-r border-[#85736E]' : ''} whitespace-nowrap ${
+          appState.readinessFilter === k ? 'm3-secondary-container' : 'm3-text-variant'
+        }`;
+      });
+
+      document.getElementById('cuisineFilterPills').innerHTML =
+        CUISINE_TABS.map((c) => {
+          const active = appState.selectedCuisine === c;
+          return `
+            <button
+              onclick="appState.selectedCuisine='${c}'; saveAppState(); renderRecipesTab();"
+              class="m3-state m3-pressable shrink-0 h-8 px-3 rounded-lg text-[11px] font-bold border inline-flex items-center gap-1 cursor-pointer whitespace-nowrap ${
+                active ? 'm3-secondary-container border-transparent font-extrabold' : 'm3-surface-lowest m3-border m3-text-variant'
+              }"
+            >
+              ${active ? `<span class="ms ms-xs ms-fill animate-spring">check</span>` : ''}
+              <span>${c}</span>
+            </button>
+          `;
+        }).join('') + `<div class="w-2 shrink-0"></div>`;
+
+      document.getElementById('applianceFilterPills').innerHTML =
+        APPLIANCE_TABS.map((ap) => {
+          const active = appState.selectedAppliance === ap;
+          return `
+            <button
+              onclick="appState.selectedAppliance='${ap}'; saveAppState(); renderRecipesTab();"
+              class="m3-state m3-pressable shrink-0 h-7 px-2.5 rounded-lg text-[10px] font-bold border inline-flex items-center gap-1 cursor-pointer whitespace-nowrap ${
+                active ? 'm3-primary border-transparent' : 'm3-surface-lowest m3-border m3-text-variant'
+              }"
+            >
+              ${active ? `<span class="ms ms-xs ms-fill animate-spring">check</span>` : ''}
+              <span>${ap === 'All' ? 'All Appliances' : ap}</span>
+            </button>
+          `;
+        }).join('') + `<div class="w-2 shrink-0"></div>`;
+
+      const ranked = getRankedRecipes(false);
+      const feedEl = document.getElementById('recipesFeedContainer');
+
+      if (ranked.length === 0) {
+        feedEl.innerHTML = `
+          <div class="m3-surface-lowest rounded-3xl border m3-border p-6 text-center space-y-2.5">
+            <h3 class="font-display text-base font-bold">No recipes match this filter combo</h3>
+            <p class="text-xs m3-text-variant">Reset cuisine/appliance filters or switch readiness back to All.</p>
+            <button
+              onclick="appState.selectedCuisine='All'; appState.selectedAppliance='All'; appState.readinessFilter='all'; saveAppState(); renderRecipesTab();"
+              class="m3-state px-4 py-2 rounded-full m3-primary text-xs font-extrabold cursor-pointer"
+            >
+              Reset Recipe Filters
+            </button>
+          </div>
+        `;
+        return;
+      }
+
+      feedEl.innerHTML = ranked.map((r, idx) => renderRecipeCardHTML(r, idx)).join('');
+    }
+
+    // =========================================================================
+    // 10. GROCERY LIST & 7-DAY PLANNER
+    // =========================================================================
+    function setGrocerySubTab(sub) {
+      appState.grocerySubTab = sub;
+      saveAppState();
+      renderGroceryTab();
+    }
+
+    function addMissingIngredientsToGrocery(recipeId) {
+      const recipe = getAllRecipes().find((r) => r.id === recipeId);
+      if (!recipe) return;
+
+      const selectedSet = new Set(appState.selectedIngredients);
+      const existingGroceryNames = new Set(appState.groceryItems.map((g) => g.name.toLowerCase()));
+      let addedCount = 0;
+
+      recipe.ingredients.forEach((ingId) => {
+        if (!selectedSet.has(ingId)) {
+          const item = ingredientById[ingId];
+          const name = item ? item.name : ingId;
+          const aisle = item ? item.aisle : 'Spices & Pantry';
+          if (!existingGroceryNames.has(name.toLowerCase())) {
+            appState.groceryItems.push({ id: ingId, name, aisle, checked: false });
+            existingGroceryNames.add(name.toLowerCase());
+            addedCount++;
+          }
+        }
+      });
+
+      saveAppState();
+      renderGroceryTab();
+      showPhoneToast(
+        addedCount > 0 ? `Added ${addedCount} missing item(s) to Grocery List` : 'All missing items already in Grocery List'
+      );
+    }
+
+    function handleManualGroceryAdd(e) {
+      e.preventDefault();
+      const input = document.getElementById('manualGroceryInput');
+      const val = input.value.trim();
+      if (!val) return;
+
+      appState.groceryItems.unshift({
+        id: 'custom-' + Date.now(),
+        name: val,
+        aisle: 'Spices & Pantry',
+        checked: false,
+      });
+      input.value = '';
+      saveAppState();
+      renderGroceryTab();
+      showPhoneToast(`Added "${val}" to Grocery List`);
+    }
+
+    function toggleGroceryItemCheck(idx) {
+      appState.groceryItems[idx].checked = !appState.groceryItems[idx].checked;
+      saveAppState();
+      renderGroceryTab();
+    }
+
+    function shareGroceryToWhatsApp() {
+      const unchecked = appState.groceryItems.filter((g) => !g.checked);
+      if (unchecked.length === 0) {
+        showPhoneToast('No unchecked grocery items to share!');
+        return;
+      }
+
+      const grouped = {};
+      unchecked.forEach((item) => {
+        if (!grouped[item.aisle]) grouped[item.aisle] = [];
+        grouped[item.aisle].push(`• ${item.name}`);
+      });
+
+      let text = `*Skriti Grocery List*\n`;
+      Object.entries(grouped).forEach(([aisle, lines]) => {
+        text += `\n*${aisle}:*\n${lines.join('\n')}\n`;
+      });
+      text += `\n— Sent from Skriti (Indian Recipe Finder)`;
+
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showPhoneToast('WhatsApp grocery checklist copied to clipboard!');
+      } catch (e) {
+        showPhoneToast('Ready to paste into WhatsApp!');
+      }
+      document.body.removeChild(ta);
+    }
+
+    function openPlannerPickModal(day) {
+      document.getElementById('plannerSlotLabel').textContent = `${day} • Dinner Slot`;
+      const options = getAllRecipes().filter((r) => {
+        if (appState.dietaryMode === 'jain' && !r.isJain) return false;
+        if (appState.dietaryMode === 'vrat' && !r.isVrat) return false;
+        return true;
+      });
+
+      document.getElementById('plannerRecipeOptions').innerHTML = options
+        .map(
+          (r) => `
+          <button
+            onclick="assignRecipeToDay('${day}', '${r.id}')"
+            class="m3-state w-full p-3 rounded-2xl m3-surface-low border m3-border flex items-center justify-between text-left transition cursor-pointer"
+          >
+            <div class="flex items-center gap-2.5 min-w-0">
+              <div class="w-9 h-9 rounded-xl flex items-center justify-center shrink-0" style="background-color: ${r.artBg}; color: ${r.artTint};">
+                <span class="ms ms-md ms-fill">${r.artIcon}</span>
+              </div>
+              <div class="min-w-0">
+                <div class="text-xs font-extrabold truncate">${r.title}</div>
+                <div class="text-[10px] m3-text-variant">${r.cuisine} • ${r.timeMins}m</div>
+              </div>
+            </div>
+            <span class="text-xs font-extrabold m3-text-primary shrink-0 ml-2">Pick</span>
+          </button>
+        `
+        )
+        .join('');
+
+      document.getElementById('plannerPickModal').classList.remove('hidden');
+    }
+
+    function closePlannerPickModal() {
+      document.getElementById('plannerPickModal').classList.add('hidden');
+    }
+
+    function assignRecipeToDay(day, recipeId) {
+      appState.weeklyPlan[day] = recipeId;
+      saveAppState();
+      closePlannerPickModal();
+      renderGroceryTab();
+      showPhoneToast(`Scheduled for ${day}`);
+    }
+
+    function addWeekMissingToGrocery() {
+      const plannedIds = Object.values(appState.weeklyPlan).filter(Boolean);
+      if (plannedIds.length === 0) {
+        showPhoneToast('Assign at least one recipe to your week first!');
+        return;
+      }
+      plannedIds.forEach((rId) => addMissingIngredientsToGrocery(rId));
+      setGrocerySubTab('list');
+      showPhoneToast('Added all weekly missing ingredients!');
+    }
+
+    function renderGroceryTab() {
+      const uncheckedCount = appState.groceryItems.filter((g) => !g.checked).length;
+      document.getElementById('groceryCountBadge').textContent = uncheckedCount;
+
+      const isList = appState.grocerySubTab === 'list';
+      document.getElementById('subBtnGrocery').className = `m3-state inline-flex items-center justify-center gap-1.5 text-xs font-extrabold transition cursor-pointer border-r border-[#85736E] whitespace-nowrap ${
+        isList ? 'm3-secondary-container' : 'm3-text-variant'
+      }`;
+      document.getElementById('subBtnPlanner').className = `m3-state inline-flex items-center justify-center gap-1.5 text-xs font-extrabold transition cursor-pointer whitespace-nowrap ${
+        !isList ? 'm3-secondary-container' : 'm3-text-variant'
+      }`;
+
+      document.getElementById('subViewGroceryList').classList.toggle('hidden', !isList);
+      document.getElementById('subViewMealPlanner').classList.toggle('hidden', isList);
+
+      const aisles = ['Produce', 'Dairy', 'Spices & Pantry'];
+      const container = document.getElementById('groceryAislesContainer');
+
+      if (appState.groceryItems.length === 0) {
+        container.innerHTML = `<div class="p-6 text-center text-xs m3-text-variant m3-surface-lowest rounded-2xl border m3-border">Your grocery list is empty. Tap "+ to Grocery" inside any recipe!</div>`;
+      } else {
+        let html = '';
+        aisles.forEach((aisle) => {
+          const itemsWithIdx = appState.groceryItems
+            .map((item, idx) => ({ item, idx }))
+            .filter(({ item }) => item.aisle === aisle);
+          if (itemsWithIdx.length === 0) return;
+
+          html += `
+            <div class="m3-surface-lowest rounded-3xl border m3-border p-4 space-y-1.5">
+              <div class="flex items-center justify-between pb-1">
+                <span class="text-[10px] font-extrabold uppercase tracking-wider m3-text-variant">${aisle}</span>
+                <span class="text-[10px] font-bold m3-text-variant">${itemsWithIdx.length}</span>
+              </div>
+              <div class="divide-y divide-[#F0DFD9]">
+                ${itemsWithIdx
+                  .map(
+                    ({ item, idx }) => `
+                    <button
+                      onclick="toggleGroceryItemCheck(${idx})"
+                      class="m3-state w-full py-1.5 px-1 rounded-xl flex items-center justify-between text-left cursor-pointer"
+                    >
+                      <div class="flex items-center gap-1.5">
+                        <span class="m3-checkbox-target">
+                          <span class="m3-checkbox-box" data-checked="${item.checked ? 'true' : 'false'}" data-variant="jain">
+                            <svg class="m3-checkbox-svg w-3.5 h-3.5" viewBox="0 0 18 18">
+                              <path d="M4 9.2L7.3 12.5L14 5.5" />
+                            </svg>
+                          </span>
+                        </span>
+                        ${ingredientById[item.id] ? renderFoodIcon(item.id, 16) : ''}
+                        <span class="text-xs font-semibold transition-opacity duration-200 ${item.checked ? 'line-through opacity-50' : ''}">${item.name}</span>
+                      </div>
+                    </button>
+                  `
+                  )
+                  .join('')}
+              </div>
+            </div>
+          `;
+        });
+        container.innerHTML = html;
+      }
+
+      const allRecipesMap = Object.fromEntries(getAllRecipes().map((r) => [r.id, r]));
+      document.getElementById('weeklyPlannerList').innerHTML = DAYS_OF_WEEK.map((day) => {
+        const assignedId = appState.weeklyPlan[day];
+        const r = assignedId ? allRecipesMap[assignedId] : null;
+        return `
+          <div class="m3-surface-lowest rounded-2xl border m3-border p-3 flex items-center justify-between gap-2">
+            <div class="min-w-0">
+              <span class="text-[10px] font-extrabold uppercase tracking-wider m3-text-variant block">${day}</span>
+              ${
+                r
+                  ? `<div onclick="openRecipeSheet('${r.id}')" class="text-xs font-extrabold mt-0.5 flex items-center gap-1.5 cursor-pointer hover:underline truncate">
+                      <span class="ms ms-sm ms-fill m3-text-primary">${r.artIcon}</span>
+                      <span class="truncate">${r.title}</span>
+                    </div>`
+                  : `<span class="text-xs m3-text-variant italic">No meal assigned</span>`
+              }
+            </div>
+            <button
+              onclick="openPlannerPickModal('${day}')"
+              class="m3-state px-3 py-1.5 rounded-full m3-surface-low border m3-border text-[11px] font-extrabold cursor-pointer shrink-0 whitespace-nowrap"
+            >
+              ${r ? 'Change' : 'Assign'}
+            </button>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // =========================================================================
+    // 11. JOURNAL, CULINARY PASSPORT & SAVED COOKBOOK
+    // =========================================================================
+    function toggleBookmark(recipeId, event) {
+      if (event) event.stopPropagation();
+      const idx = appState.savedRecipeIds.indexOf(recipeId);
+      if (idx >= 0) {
+        appState.savedRecipeIds.splice(idx, 1);
+        showPhoneToast('Removed from Saved Cookbook');
+      } else {
+        appState.savedRecipeIds.push(recipeId);
+        if (!appState.recipeCollections[recipeId]) {
+          appState.recipeCollections[recipeId] = 'Quick Dinners';
+        }
+        showPhoneToast('Saved to Cookbook');
+      }
+      saveAppState();
+      renderAll();
+    }
+
+    function openCookedCelebrationModal(recipe) {
+      celebSelectedRating = 'Nailed It!';
+      document.getElementById('celebDishTitle').textContent = recipe.title;
+
+      const matchedExpiring = recipe.ingredients.filter((id) => appState.expiringIngredients.includes(id)).length;
+      const rescuedBoost = matchedExpiring > 0 ? matchedExpiring : 1;
+      document.getElementById('celebRescueText').textContent = `Rescued ${rescuedBoost} pantry item(s) & saved ~₹180 vs ordering out!`;
+
+      const stage = document.getElementById('confettiStage');
+      const colors = ['#9C4221', '#1B6D38', '#6B5E2F', '#D97706', '#2563EB'];
+      stage.innerHTML = Array.from({ length: 24 })
+        .map((_, idx) => {
+          const left = Math.round(10 + Math.random() * 80);
+          const delay = (Math.random() * 0.25).toFixed(2);
+          const bg = colors[idx % colors.length];
+          return `<span class="confetti-bit" style="left: ${left}%; top: 18%; background: ${bg}; animation-delay: ${delay}s;"></span>`;
+        })
+        .join('');
+
+      document.getElementById('cookedCelebrationModal').classList.remove('hidden');
+    }
+
+    function closeCookedCelebrationModal() {
+      document.getElementById('cookedCelebrationModal').classList.add('hidden');
+    }
+
+    function selectCelebRating(rating) {
+      celebSelectedRating = rating;
+      document.querySelectorAll('.celeb-rate-btn').forEach((btn) => {
+        if (btn.textContent === rating) {
+          btn.className = 'celeb-rate-btn py-2 px-2 rounded-full m3-primary text-[11px] font-extrabold cursor-pointer';
+        } else {
+          btn.className = 'celeb-rate-btn py-2 px-2 rounded-full m3-surface-low border m3-border text-[11px] font-bold cursor-pointer';
+        }
+      });
+    }
+
+    function confirmCookedJournalEntry() {
+      const recipe = getAllRecipes().find((r) => r.id === activeRecipeId) || BASE_RECIPES[0];
+      const matchedExpiring = recipe.ingredients.filter((id) => appState.expiringIngredients.includes(id)).length;
+
+      appState.rescuedCount += matchedExpiring > 0 ? matchedExpiring : 1;
+      appState.savedRupees += 180;
+      appState.cookedJournal.unshift({
+        title: recipe.title,
+        cuisine: recipe.cuisine,
+        rating: celebSelectedRating,
+        date: 'Just now',
+        icon: recipe.artIcon,
+      });
+
+      saveAppState();
+      closeCookedCelebrationModal();
+      closeRecipeSheet();
+      renderAll();
+      showPhoneToast(`Logged "${recipe.title}" to Journal`);
+    }
+
+    function openCustomRecipeModal() {
+      document.getElementById('customRecipeModal').classList.remove('hidden');
+    }
+    function closeCustomRecipeModal() {
+      document.getElementById('customRecipeModal').classList.add('hidden');
+    }
+
+    function saveCustomRecipe(e) {
+      e.preventDefault();
+      const title = document.getElementById('custTitle').value.trim();
+      const cuisine = document.getElementById('custCuisine').value;
+      const timeMins = parseInt(document.getElementById('custTime').value, 10) || 20;
+      const rawIngs = document
+        .getElementById('custIngredients')
+        .value.split(',')
+        .map((s) => s.trim().toLowerCase())
+        .filter(Boolean);
+      const stepText = document.getElementById('custSteps').value.trim();
+
+      const mappedIds = rawIngs.map((txt) => {
+        const found = INGREDIENTS.find(
+          (i) => i.name.toLowerCase().includes(txt) || i.id.replace('_', ' ') === txt
+        );
+        return found ? found.id : txt;
+      });
+
+      const newId = 'family-' + Date.now();
+      const newRecipe = {
+        id: newId,
+        title,
+        cuisine,
+        timeMins,
+        isJain: !mappedIds.some((id) => ingredientById[id] && !ingredientById[id].isJainSafe),
+        isVrat: false,
+        appliances: ['No Oven'],
+        pairing: 'Family Favorite',
+        artIcon: 'skillet',
+        artTint: '#9C4221',
+        artBg: '#FFDBCF',
+        ingredients: mappedIds,
+        staples: ['salt', 'oil'],
+        steps: [{ text: stepText, timerSec: timeMins * 60 }],
+      };
+
+      appState.customRecipes.unshift(newRecipe);
+      appState.savedRecipeIds.unshift(newId);
+      appState.recipeCollections[newId] = 'Family Originals';
+      saveAppState();
+      closeCustomRecipeModal();
+      renderAll();
+      showPhoneToast(`Saved "${title}" to Cookbook`);
+    }
+
+    function renderJournalTab() {
+      document.getElementById('statDishesCooked').textContent = appState.cookedJournal.length + 4;
+      document.getElementById('statItemsRescued').textContent = appState.rescuedCount;
+      document.getElementById('statMoneySaved').textContent = `₹${appState.savedRupees.toLocaleString('en-IN')}`;
+
+      const allMap = Object.fromEntries(getAllRecipes().map((r) => [r.id, r]));
+      const unlockedCuisines = new Set([
+        ...appState.savedRecipeIds.map((id) => allMap[id]?.cuisine).filter(Boolean),
+        ...appState.cookedJournal.map((j) => j.cuisine),
+      ]);
+
+      const passportRegions = [
+        { name: 'North Indian', icon: 'skillet' },
+        { name: 'Gujarati', icon: 'bakery_dining' },
+        { name: 'South Indian', icon: 'rice_bowl' },
+        { name: 'Indo-Chinese', icon: 'takeout_dining' },
+        { name: 'Italian', icon: 'local_pizza' },
+        { name: 'Mexican', icon: 'tapas' },
+      ];
+
+      let unlockedCount = 0;
+      document.getElementById('culinaryPassportGrid').innerHTML = passportRegions
+        .map((reg) => {
+          const isUnlocked = unlockedCuisines.has(reg.name);
+          if (isUnlocked) unlockedCount++;
+          return `
+            <div class="p-2.5 rounded-2xl border text-center transition ${
+              isUnlocked
+                ? 'm3-secondary-container border-transparent'
+                : 'm3-surface-low m3-border opacity-55'
+            }">
+              <span class="ms ms-md ${isUnlocked ? 'ms-fill' : 'ms-outline'} mx-auto">${reg.icon}</span>
+              <span class="text-[10px] font-extrabold block mt-1 truncate">${reg.name}</span>
+              <span class="text-[8px] font-bold uppercase opacity-80">
+                ${isUnlocked ? 'Unlocked' : 'Locked'}
+              </span>
+            </div>
+          `;
+        })
+        .join('');
+      document.getElementById('passportProgressText').textContent = `${unlockedCount} / 6`;
+
+      document.getElementById('cookedJournalList').innerHTML = appState.cookedJournal
+        .slice(0, 4)
+        .map(
+          (entry) => `
+          <div class="flex items-center justify-between p-2.5 rounded-2xl m3-surface-low border m3-border">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <div class="w-8 h-8 rounded-xl m3-primary-container flex items-center justify-center shrink-0">
+                <span class="ms ms-sm ms-fill">${entry.icon || 'skillet'}</span>
+              </div>
+              <div class="min-w-0">
+                <span class="text-xs font-extrabold block truncate">${entry.title}</span>
+                <span class="text-[10px] m3-text-variant">${entry.date}</span>
+              </div>
+            </div>
+            <span class="px-2.5 py-0.5 rounded-full m3-jain-container text-[10px] font-extrabold shrink-0 whitespace-nowrap">
+              ${entry.rating}
+            </span>
+          </div>
+        `
+        )
+        .join('');
+
+      const collections = ['All Saved', 'Quick Dinners', 'Guest Menu', 'Family Originals'];
+      document.getElementById('collectionFilterPills').innerHTML =
+        collections
+          .map((col) => {
+            const active = appState.activeCollectionFilter === col;
+            return `
+              <button
+                onclick="appState.activeCollectionFilter='${col}'; saveAppState(); renderJournalTab();"
+                class="m3-state shrink-0 h-8 px-3 rounded-lg text-[11px] font-bold border transition cursor-pointer whitespace-nowrap ${
+                  active ? 'm3-secondary-container border-transparent font-extrabold' : 'm3-surface-lowest m3-border m3-text-variant'
+                }"
+              >
+                ${col}
+              </button>
+            `;
+          })
+          .join('') + `<div class="w-2 shrink-0"></div>`;
+
+      const savedSet = new Set(appState.savedRecipeIds);
+      const selectedSet = new Set(appState.selectedIngredients);
+
+      const savedList = getAllRecipes()
+        .filter((r) => {
+          if (!savedSet.has(r.id)) return false;
+          if (appState.dietaryMode === 'jain' && !r.isJain) return false;
+          if (appState.dietaryMode === 'vrat' && !r.isVrat) return false;
+          if (
+            appState.activeCollectionFilter !== 'All Saved' &&
+            (appState.recipeCollections[r.id] || 'Quick Dinners') !== appState.activeCollectionFilter
+          ) {
+            return false;
+          }
+          return true;
+        })
+        .map((recipe) => {
+          const unassumedStaples = (recipe.staples || []).filter((sId) => !appState.assumedStaples[sId]);
+          const requiredIds = [...recipe.ingredients, ...unassumedStaples];
+          const matchedIds = requiredIds.filter((id) => selectedSet.has(id));
+          const missingIds = requiredIds.filter((id) => !selectedSet.has(id));
+          return { ...recipe, requiredIds, matchedIds, missingIds };
+        });
+
+      const container = document.getElementById('savedRecipesContainer');
+      if (savedList.length === 0) {
+        container.innerHTML = `
+          <div class="m3-surface-lowest rounded-3xl border m3-border p-6 text-center space-y-2">
+            <h3 class="font-display text-base font-bold">No recipes in this collection</h3>
+            <p class="text-xs m3-text-variant">Bookmark any dish or tap "Family Recipe" above.</p>
+          </div>
+        `;
+      } else {
+        container.innerHTML = savedList.map((r, idx) => renderRecipeCardHTML(r, idx)).join('');
+      }
+    }
+
+    // =========================================================================
+    // 12. SETTINGS & INDIAN UNIT CONVERTER
+    // =========================================================================
+    function updateUnitConverter() {
+      const ingEl = document.getElementById('convIngredient');
+      const cupsEl = document.getElementById('convCupsInput');
+      const resEl = document.getElementById('convResultBox');
+      if (!ingEl || !cupsEl || !resEl) return;
+
+      const key = ingEl.value;
+      const cups = parseFloat(cupsEl.value) || 1;
+      const density = UNIT_DENSITY_GRAMS_PER_CUP[key]?.grams || 120;
+
+      const grams = Math.round(cups * density);
+      const tbsp = Math.round(cups * 16 * 10) / 10;
+      const ml = Math.round(cups * 240);
+
+      resEl.innerHTML = `
+        <div class="p-2.5 rounded-2xl m3-surface-low border m3-border text-center">
+          <span class="text-[9px] font-extrabold uppercase m3-text-variant block">Weight</span>
+          <span class="text-sm font-extrabold tabular-nums">${grams} g</span>
+        </div>
+        <div class="p-2.5 rounded-2xl m3-surface-low border m3-border text-center">
+          <span class="text-[9px] font-extrabold uppercase m3-text-variant block">Tablespoons</span>
+          <span class="text-sm font-extrabold tabular-nums">${tbsp} tbsp</span>
+        </div>
+        <div class="p-2.5 rounded-2xl m3-surface-low border m3-border text-center">
+          <span class="text-[9px] font-extrabold uppercase m3-text-variant block">Volume</span>
+          <span class="text-sm font-extrabold tabular-nums">${ml} ml</span>
+        </div>
+      `;
+    }
+
+    function toggleAssumedStaple(id) {
+      appState.assumedStaples[id] = !appState.assumedStaples[id];
+      saveAppState();
+      renderAll();
+    }
+
+    function renderSettingsTab() {
+      const isJain = appState.dietaryMode === 'jain';
+      const isVrat = appState.dietaryMode === 'vrat';
+
+      const swJain = document.getElementById('switchJainMode');
+      swJain.setAttribute('data-checked', isJain ? 'true' : 'false');
+      swJain.setAttribute('aria-checked', isJain ? 'true' : 'false');
+      const icJain = document.getElementById('iconJainMode');
+      icJain.textContent = isJain ? 'check' : 'close';
+      icJain.className = `ms ${isJain ? 'ms-fill' : 'ms-outline'}`;
+      document.getElementById('badgeJainActive').classList.toggle('hidden', !isJain);
+
+      const swVrat = document.getElementById('switchVratMode');
+      swVrat.setAttribute('data-checked', isVrat ? 'true' : 'false');
+      swVrat.setAttribute('aria-checked', isVrat ? 'true' : 'false');
+      const icVrat = document.getElementById('iconVratMode');
+      icVrat.textContent = isVrat ? 'check' : 'close';
+      icVrat.className = `ms ${isVrat ? 'ms-fill' : 'ms-outline'}`;
+      document.getElementById('badgeVratActive').classList.toggle('hidden', !isVrat);
+
+      document.getElementById('staplesToggleList').innerHTML = PANTRY_STAPLES.map((st) => {
+        const isOn = !!appState.assumedStaples[st.id];
+        return `
+          <div class="py-2.5 flex items-center justify-between gap-3">
+            <span class="text-xs font-semibold">${st.name}</span>
+            <button
+              role="switch"
+              aria-checked="${isOn ? 'true' : 'false'}"
+              data-checked="${isOn ? 'true' : 'false'}"
+              onclick="toggleAssumedStaple('${st.id}')"
+              class="m3-switch"
+            >
+              <span class="m3-switch-thumb">
+                <span class="ms ${isOn ? 'ms-fill' : 'ms-outline'}">${isOn ? 'check' : 'close'}</span>
+              </span>
+            </button>
+          </div>
+        `;
+      }).join('');
+
+      updateUnitConverter();
+    }
+
+    // =========================================================================
+    // 13. M3 RECIPE DETAIL BOTTOM SHEET + MULTI-TIMER COOKING MODE
+    // =========================================================================
+    function scaleQuantityText(rawQty, multiplier) {
+      if (!rawQty) return '';
+      if (multiplier === 1) return rawQty;
+      return rawQty.replace(/(\d+(\.\d+)?)/g, (match) => {
+        const num = parseFloat(match) * multiplier;
+        return Number.isInteger(num) ? String(num) : num.toFixed(1).replace(/\.0$/, '');
+      });
+    }
+
+    function openRecipeSheet(recipeId) {
+      const recipe = getAllRecipes().find((r) => r.id === recipeId);
+      if (!recipe) return;
+
+      activeRecipeId = recipeId;
+      servingMultiplier = 1;
+      isCookingMode = false;
+      currentStepIndex = 0;
+      checkedIngredientIds = new Set(
+        recipe.ingredients.filter((id) => appState.selectedIngredients.includes(id))
+      );
+
+      renderRecipeSheetContent();
+
+      const backdrop = document.getElementById('recipeSheetBackdrop');
+      const panel = document.getElementById('recipeSheetPanel');
+      backdrop.classList.remove('hidden');
+      requestAnimationFrame(() => {
+        backdrop.classList.remove('opacity-0');
+        panel.classList.remove('translate-y-full');
+      });
+    }
+
+    function closeRecipeSheet() {
+      const backdrop = document.getElementById('recipeSheetBackdrop');
+      const panel = document.getElementById('recipeSheetPanel');
+      backdrop.classList.add('opacity-0');
+      panel.classList.add('translate-y-full');
+      setTimeout(() => {
+        backdrop.classList.add('hidden');
+        activeRecipeId = null;
+      }, 280);
+    }
+
+    function setServingMultiplier(mult) {
+      servingMultiplier = mult;
+      renderRecipeSheetContent();
+    }
+
+    function savePersonalRecipeNote(recipeId, val) {
+      appState.recipeNotes[recipeId] = val;
+      saveAppState();
+    }
+
+    function toggleSheetIngredientCheck(ingId) {
+      if (checkedIngredientIds.has(ingId)) checkedIngredientIds.delete(ingId);
+      else checkedIngredientIds.add(ingId);
+      renderRecipeSheetContent();
+    }
+
+    function startCookingMode() {
+      isCookingMode = true;
+      currentStepIndex = 0;
+      renderRecipeSheetContent();
+    }
+
+    function exitCookingMode() {
+      isCookingMode = false;
+      renderRecipeSheetContent();
+    }
+
+    function changeCookingStep(delta) {
+      const recipe = getAllRecipes().find((r) => r.id === activeRecipeId);
+      if (!recipe) return;
+      const next = currentStepIndex + delta;
+      if (next < 0 || next >= recipe.steps.length) return;
+      currentStepIndex = next;
+      renderRecipeSheetContent();
+    }
+
+    function addNewTimer(label, seconds) {
+      activeTimers.push({
+        id: 't-' + Date.now() + Math.random(),
+        label,
+        secondsLeft: seconds,
+        running: true,
+      });
+      ensureGlobalTimerTicker();
+      renderRecipeSheetContent();
+      showPhoneToast(`Started timer: ${label}`);
+    }
+
+    function toggleTimerRunning(timerId) {
+      const t = activeTimers.find((x) => x.id === timerId);
+      if (!t) return;
+      t.running = !t.running;
+      ensureGlobalTimerTicker();
+      renderRecipeSheetContent();
+    }
+
+    function removeTimer(timerId) {
+      activeTimers = activeTimers.filter((x) => x.id !== timerId);
+      renderRecipeSheetContent();
+    }
+
+    function ensureGlobalTimerTicker() {
+      if (globalTimerTicker) return;
+      globalTimerTicker = setInterval(() => {
+        let anyRunning = false;
+        activeTimers.forEach((t) => {
+          if (t.running && t.secondsLeft > 0) {
+            t.secondsLeft -= 1;
+            anyRunning = true;
+            if (t.secondsLeft === 0) {
+              t.running = false;
+              showPhoneToast(`Timer finished: ${t.label}!`);
+            }
+          }
+        });
+        if (!anyRunning) {
+          clearInterval(globalTimerTicker);
+          globalTimerTicker = null;
+        }
+        if (activeRecipeId && isCookingMode) {
+          renderRecipeSheetContent();
+        }
+      }, 1000);
+    }
+
+    function formatSeconds(sec) {
+      const m = Math.floor(sec / 60);
+      const s = sec % 60;
+      return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+    }
+
+    function renderRecipeSheetContent() {
+      const recipe = getAllRecipes().find((r) => r.id === activeRecipeId);
+      if (!recipe) return;
+
+      const headerEl = document.getElementById('sheetHeader');
+      const bodyEl = document.getElementById('sheetBody');
+      const footerEl = document.getElementById('sheetFooter');
+      const isSaved = appState.savedRecipeIds.includes(recipe.id);
+
+      headerEl.innerHTML = `
+        <div class="flex items-start gap-2.5 min-w-0">
+          <div class="w-11 h-11 rounded-2xl flex items-center justify-center shrink-0" style="background-color: ${recipe.artBg}; color: ${recipe.artTint};">
+            <span class="ms ms-lg ms-fill">${recipe.artIcon}</span>
+          </div>
+          <div class="min-w-0">
+            <div class="flex items-center gap-1.5 flex-wrap">
+              <span class="text-[10px] font-bold m3-text-variant">${recipe.cuisine}</span>
+              <span class="opacity-40">•</span>
+              <span class="text-[10px] font-bold m3-text-variant">${recipe.timeMins}m</span>
+              ${recipe.isJain ? `<span class="px-1.5 py-0.2 rounded m3-jain-container text-[9px] font-extrabold uppercase">JAIN</span>` : ''}
+              ${recipe.isVrat ? `<span class="px-1.5 py-0.2 rounded m3-tertiary-container text-[9px] font-extrabold uppercase">VRAT</span>` : ''}
+            </div>
+            <h2 class="font-display text-[17px] font-bold leading-tight mt-0.5 truncate">${recipe.title}</h2>
+          </div>
+        </div>
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button
+            onclick="toggleBookmark('${recipe.id}', event); renderRecipeSheetContent();"
+            aria-label="${isSaved ? 'Remove bookmark' : 'Save recipe'}"
+            class="m3-state w-10 h-10 rounded-full m3-surface-lowest border m3-border flex items-center justify-center cursor-pointer ${
+              isSaved ? 'm3-text-primary' : 'm3-text-variant'
+            }"
+          >
+            <span class="ms ms-md ${isSaved ? 'ms-fill bookmark-pop' : 'ms-outline'}">bookmark</span>
+          </button>
+          <button
+            onclick="closeRecipeSheet()"
+            class="m3-state w-10 h-10 rounded-full m3-surface-lowest border m3-border m3-text-variant flex items-center justify-center cursor-pointer"
+          >
+            <span class="ms ms-md ms-outline">close</span>
+          </button>
+        </div>
+      `;
+
+      if (!isCookingMode) {
+        const selectedSet = new Set(appState.selectedIngredients);
+        const missingCount = recipe.ingredients.filter((id) => !selectedSet.has(id)).length;
+        const noteText = appState.recipeNotes[recipe.id] || '';
+
+        const jainTipHTML =
+          appState.dietaryMode === 'standard' && !recipe.isJain && recipe.jainHint
+            ? `<div class="p-3 rounded-2xl m3-jain-container text-[11px] leading-relaxed">
+                <span class="font-extrabold block mb-0.5">Jain Adaptation Tip</span>
+                <p class="opacity-90">${recipe.jainHint}</p>
+              </div>`
+            : '';
+
+        const checklistHTML = recipe.ingredients
+          .map((ingId) => {
+            const item = ingredientById[ingId];
+            const inKitchen = selectedSet.has(ingId);
+            const isChecked = checkedIngredientIds.has(ingId);
+            const rawQty = recipe.quantities ? recipe.quantities[ingId] : '';
+            const scaledQty = scaleQuantityText(rawQty, servingMultiplier);
+
+            return `
+              <button
+                onclick="toggleSheetIngredientCheck('${ingId}')"
+                class="m3-state w-full flex items-center justify-between px-2.5 py-2 rounded-2xl border text-left cursor-pointer ${
+                  isChecked ? 'm3-jain-container border-transparent' : 'm3-surface-low m3-border'
+                }"
+              >
+                <div class="flex items-center gap-1.5 min-w-0">
+                  <span class="m3-checkbox-target">
+                    <span class="m3-checkbox-box" data-checked="${isChecked ? 'true' : 'false'}" data-variant="jain">
+                      <svg class="m3-checkbox-svg w-3.5 h-3.5" viewBox="0 0 18 18">
+                        <path d="M4 9.2L7.3 12.5L14 5.5" />
+                      </svg>
+                    </span>
+                  </span>
+                  ${item ? renderFoodIcon(ingId, 17) : ''}
+                  <div class="truncate">
+                    <span class="text-xs font-bold transition-opacity duration-200 ${isChecked ? 'line-through opacity-75' : ''}">
+                      ${item ? item.name : ingId}
+                    </span>
+                    ${scaledQty ? `<span class="text-[10px] font-semibold opacity-75 ml-1">(${scaledQty})</span>` : ''}
+                  </div>
+                </div>
+                <span class="text-[10px] font-extrabold px-2.5 py-0.5 rounded-full shrink-0 ml-2 whitespace-nowrap ${
+                  inKitchen ? 'm3-jain-container' : 'm3-tertiary-container'
+                }">
+                  ${inKitchen ? 'In Kitchen' : 'Need'}
+                </span>
+              </button>
+            `;
+          })
+          .join('');
+
+        bodyEl.innerHTML = `
+          ${jainTipHTML}
+
+          <div class="flex items-center justify-between gap-2 m3-surface-low p-2.5 rounded-2xl border m3-border">
+            <div class="flex items-center gap-1">
+              <span class="text-[10px] font-extrabold uppercase m3-text-variant mr-1">Servings:</span>
+              ${[1, 2, 4]
+                .map(
+                  (m) => `
+                  <button
+                    onclick="setServingMultiplier(${m})"
+                    class="px-2.5 py-1 rounded-full text-[11px] font-extrabold cursor-pointer ${
+                      servingMultiplier === m ? 'm3-primary' : 'm3-surface-lowest border m3-border'
+                    }"
+                  >
+                    ${m}x
+                  </button>
+                `
+                )
+                .join('')}
+            </div>
+
+            ${
+              missingCount > 0
+                ? `<button
+                    onclick="addMissingIngredientsToGrocery('${recipe.id}')"
+                    class="m3-state px-3 py-1.5 rounded-full m3-tertiary-container text-[10px] font-extrabold cursor-pointer whitespace-nowrap"
+                  >
+                    + ${missingCount} to Grocery
+                  </button>`
+                : `<span class="text-[10px] font-extrabold whitespace-nowrap" style="color: var(--md-sys-color-jain);">All items ready</span>`
+            }
+          </div>
+
+          <div>
+            <h3 class="text-[10px] font-extrabold uppercase tracking-wider m3-text-variant mb-2">Ingredients Checklist</h3>
+            <div class="space-y-1.5">${checklistHTML}</div>
+          </div>
+
+          <div class="pt-1">
+            <label class="text-[10px] font-extrabold uppercase tracking-wider m3-text-variant block mb-1">My Private Kitchen Note</label>
+            <input
+              type="text"
+              value="${noteText.replace(/"/g, '&quot;')}"
+              oninput="savePersonalRecipeNote('${recipe.id}', this.value)"
+              placeholder="e.g., Add extra kasuri methi or 1 green chili..."
+              class="w-full px-3.5 py-2.5 rounded-xl m3-surface-low border m3-border text-xs font-medium focus:outline-none"
+            />
+          </div>
+
+          <div class="pt-1">
+            <h3 class="text-[10px] font-extrabold uppercase tracking-wider m3-text-variant mb-2">Preparation Steps</h3>
+            <div class="space-y-2.5">
+              ${recipe.steps
+                .map(
+                  (st, idx) => `
+                  <div class="flex items-start gap-2.5 text-xs leading-relaxed">
+                    <span class="w-5 h-5 rounded-full m3-primary-container font-extrabold text-[11px] flex items-center justify-center shrink-0 mt-0.5">${
+                      idx + 1
+                    }</span>
+                    <p>${st.text}</p>
+                  </div>
+                `
+                )
+                .join('')}
+            </div>
+          </div>
+        `;
+
+        footerEl.innerHTML = `
+          <button
+            onclick="startCookingMode()"
+            class="m3-state w-full py-3.5 rounded-full m3-primary text-xs font-extrabold tracking-wide inline-flex items-center justify-center gap-2 transition cursor-pointer"
+          >
+            <span class="ms ms-md ms-fill">play_circle</span>
+            <span>Enter Hands-Free Cooking Mode</span>
+          </button>
+        `;
+      } else {
+        const total = recipe.steps.length;
+        const step = recipe.steps[currentStepIndex];
+        const pct = Math.round(((currentStepIndex + 1) / total) * 100);
+
+        bodyEl.innerHTML = `
+          <div class="space-y-2">
+            <div class="flex items-center justify-between px-3.5 py-2.5 rounded-2xl m3-jain-container">
+              <div class="flex items-center gap-2">
+                <span class="ms ms-md ms-fill">screen_lock_portrait</span>
+                <div>
+                  <span class="text-[11px] font-extrabold block">Screen Wake-Lock Active</span>
+                  <span class="text-[10px] opacity-85">Step ${currentStepIndex + 1} of ${total} (${pct}%)</span>
+                </div>
+              </div>
+              <button onclick="exitCookingMode()" class="text-[11px] font-extrabold underline cursor-pointer">Ingredients</button>
+            </div>
+            <div class="w-full h-1.5 rounded-full m3-surface-highest overflow-hidden">
+              <div class="h-full m3-primary transition-all duration-300" style="width: ${pct}%;"></div>
+            </div>
+          </div>
+
+          <div class="stagger-item m3-surface-low rounded-3xl border m3-border p-5">
+            <span class="text-[10px] font-extrabold uppercase tracking-wider m3-text-primary block mb-1.5">Current Step</span>
+            <p class="text-[15px] font-semibold leading-relaxed">${step.text}</p>
+          </div>
+
+          <div class="m3-surface-lowest rounded-3xl border m3-border p-4 space-y-2.5">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-1.5">
+                <span class="ms ms-sm ms-fill m3-text-primary">timer</span>
+                <span class="text-[10px] font-extrabold uppercase tracking-wider m3-text-variant">Active Timers</span>
+              </div>
+              <div class="flex items-center gap-1">
+                <button
+                  onclick="addNewTimer('Step ${currentStepIndex + 1}', ${step.timerSec})"
+                  class="m3-state px-2.5 py-1 rounded-full m3-primary-container text-[10px] font-extrabold cursor-pointer whitespace-nowrap"
+                >
+                  + Step (${Math.round(step.timerSec / 60)}m)
+                </button>
+                <button
+                  onclick="addNewTimer('Pressure Cooker', 600)"
+                  class="m3-state px-2.5 py-1 rounded-full m3-surface-low border m3-border text-[10px] font-bold cursor-pointer whitespace-nowrap"
+                >
+                  + Cooker 10m
+                </button>
+              </div>
+            </div>
+
+            ${
+              activeTimers.length === 0
+                ? `<p class="text-[11px] m3-text-variant italic">No active timers. Tap "+ Step" to start a countdown.</p>`
+                : `<div class="space-y-1.5">
+                    ${activeTimers
+                      .map(
+                        (t) => `
+                        <div class="flex items-center justify-between px-3 py-2 rounded-2xl m3-surface-low border m3-border">
+                          <div>
+                            <span class="text-[10px] font-bold m3-text-variant block">${t.label}</span>
+                            <span class="text-base font-extrabold tabular-nums">${formatSeconds(t.secondsLeft)}</span>
+                          </div>
+                          <div class="flex items-center gap-1.5">
+                            <button
+                              onclick="toggleTimerRunning('${t.id}')"
+                              class="px-3 py-1 rounded-full text-[10px] font-extrabold cursor-pointer ${
+                                t.running ? 'm3-tertiary-container' : 'm3-jain-container'
+                              }"
+                            >
+                              ${t.running ? 'Pause' : 'Resume'}
+                            </button>
+                            <button onclick="removeTimer('${t.id}')" class="w-7 h-7 rounded-full flex items-center justify-center m3-text-variant cursor-pointer">
+                              <span class="ms ms-sm ms-outline">close</span>
+                            </button>
+                          </div>
+                        </div>
+                      `
+                      )
+                      .join('')}
+                  </div>`
+            }
+          </div>
+        `;
+
+        const isFirst = currentStepIndex === 0;
+        const isLast = currentStepIndex === total - 1;
+
+        footerEl.innerHTML = `
+          <div class="grid grid-cols-2 gap-2.5">
+            <button
+              ${isFirst ? 'disabled' : ''}
+              onclick="changeCookingStep(-1)"
+              class="py-3 rounded-full text-xs font-extrabold border transition cursor-pointer inline-flex items-center justify-center gap-1 ${
+                isFirst ? 'opacity-40 m3-surface-low m3-border cursor-not-allowed' : 'm3-surface-lowest m3-border'
+              }"
+            >
+              <span class="ms ms-sm ms-outline">arrow_back</span>
+              <span>Prev Step</span>
+            </button>
+            ${
+              isLast
+                ? `<button onclick="openCookedCelebrationModal(getAllRecipes().find(r=>r.id===activeRecipeId))" class="m3-state py-3 rounded-full text-white text-xs font-extrabold inline-flex items-center justify-center gap-1.5 cursor-pointer" style="background-color: var(--md-sys-color-jain);"><span class="ms ms-sm ms-fill">celebration</span><span>I Made This!</span></button>`
+                : `<button onclick="changeCookingStep(1)" class="m3-state py-3 rounded-full m3-primary text-xs font-extrabold inline-flex items-center justify-center gap-1 cursor-pointer"><span>Next Step</span><span class="ms ms-sm ms-outline">arrow_forward</span></button>`
+            }
+          </div>
+        `;
+      }
+    }
+
+    // =========================================================================
+    // 14. MASTER RENDER & INIT
+    // =========================================================================
+    function renderAll() {
+      applyPlatformUI();
+      renderHeaderAndBadges();
+      renderPantryTab();
+      renderRecipesTab();
+      renderGroceryTab();
+      renderJournalTab();
+      renderSettingsTab();
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      switchTab(appState.activeTab || 'pantry');
+    });
+  </script>
+</body>
+</html>
