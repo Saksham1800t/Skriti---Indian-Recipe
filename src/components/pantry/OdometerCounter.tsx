@@ -1,15 +1,13 @@
 import React, { useEffect } from 'react';
 import { StyleSheet, Text, View, type TextStyle } from 'react-native';
-import Animated, { useAnimatedStyle, useSharedValue, withSpring } from 'react-native-reanimated';
-import { colors, fonts, springs } from '@/theme/m3Tokens';
-import { haptic } from '@/utils/haptics';
+import Animated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
+import { colors, easing, fonts, motion } from '@/theme/m3Tokens';
 
 function Digit({ digit, height, textStyle }: { digit: number; height: number; textStyle?: TextStyle }) {
   const y = useSharedValue(-digit * height);
   const first = React.useRef(true);
   useEffect(() => {
-    y.value = withSpring(-digit * height, { ...springs.bouncy, damping: 15 });
-    if (!first.current) haptic.tick();
+    y.value = withTiming(-digit * height, { duration: motion.slow, easing: easing.emphasized });
     first.current = false;
   }, [digit, height, y]);
   const style = useAnimatedStyle(() => ({ transform: [{ translateY: y.value }] }));

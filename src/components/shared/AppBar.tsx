@@ -13,7 +13,7 @@ import { haptic } from '@/utils/haptics';
 /** Dismissible M3 status chip: shows the active dietary shield; tap the x to switch the mode off. */
 function ModeChip({ label, bg, fg, onDismiss }: { label: string; bg: string; fg: string; onDismiss: () => void }) {
   return (
-    <Animated.View entering={FadeIn.duration(200)} exiting={FadeOut.duration(150)} layout={LinearTransition.springify().damping(18)}>
+    <Animated.View entering={FadeIn.duration(200)} exiting={FadeOut.duration(150)} layout={LinearTransition.duration(180)}>
       <M3Pressable
         rippleColor={fg}
         onPress={() => {

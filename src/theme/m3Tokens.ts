@@ -94,6 +94,16 @@ export const springs = {
   sheet: { damping: 26, stiffness: 240, mass: 0.9 },
 } as const;
 
+/**
+ * Calm, non-bouncy motion for dense UI (chip grids, counters, selection states). Springs with overshoot are
+ * reserved for deliberate moments: sheets, the swipe deck and celebratory feedback.
+ */
+export const motion = {
+  fast: 120,
+  base: 180,
+  slow: 240,
+} as const;
+
 export const elevation = {
   level1: { shadowColor: '#000', shadowOpacity: 0.12, shadowRadius: 3, shadowOffset: { width: 0, height: 1 }, elevation: 1 },
   level2: { shadowColor: '#000', shadowOpacity: 0.14, shadowRadius: 6, shadowOffset: { width: 0, height: 2 }, elevation: 3 },

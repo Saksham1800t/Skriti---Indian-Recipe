@@ -1,9 +1,9 @@
 import React, { useEffect } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
-import Animated, { interpolateColor, useAnimatedStyle, useSharedValue, withSpring } from 'react-native-reanimated';
+import Animated, { interpolateColor, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 import { M3Pressable } from './M3Pressable';
 import { MSIcon } from '@/components/shared/MSIcon';
-import { colors, springs, type as ty } from '@/theme/m3Tokens';
+import { colors, easing, motion, type as ty } from '@/theme/m3Tokens';
 import { haptic } from '@/utils/haptics';
 
 interface Props {
@@ -24,13 +24,13 @@ const SELECTED_BG = { default: colors.secondaryContainer, error: colors.errorCon
 const SELECTED_FG = { default: colors.onSecondaryContainer, error: colors.onErrorContainer, jain: colors.onJainContainer } as const;
 
 /**
- * M3 filter chip: 32dp, 8dp radius. Selecting reveals a leading check (width spring 0 -> 18dp), the
- * fill cross-fades to the container colour, presses spring-scale and fire a light haptic.
+ * M3 filter chip: 32dp, 8dp radius. Selecting reveals a leading check (eased width 0 -> 18dp), the
+ * fill cross-fades to the container colour, and presses scale slightly with a light haptic.
  */
 export function M3FilterChip({ label, selected, onPress, onLongPress, leading, trailing, variant = 'default', disabled, compact }: Props) {
   const sel = useSharedValue(selected ? 1 : 0);
   useEffect(() => {
-    sel.value = withSpring(selected ? 1 : 0, springs.snappy);
+    sel.value = withTiming(selected ? 1 : 0, { duration: motion.base, easing: easing.emphasized });
   }, [selected, sel]);
 
   const container = useAnimatedStyle(() => ({
@@ -50,7 +50,7 @@ export function M3FilterChip({ label, selected, onPress, onLongPress, leading, t
       <M3Pressable
         disabled={disabled}
         rippleColor={fg}
-        scaleTo={0.95}
+        scaleTo={0.98}
         onPress={() => {
           haptic.tap();
           onPress();

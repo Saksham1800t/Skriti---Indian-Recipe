@@ -1,13 +1,13 @@
 import React, { useEffect } from 'react';
 import { StyleSheet, View } from 'react-native';
-import Animated, { useAnimatedStyle, useSharedValue, withSpring } from 'react-native-reanimated';
+import Animated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 import Svg, { Circle } from 'react-native-svg';
 import { M3Pressable } from '@/components/m3/M3Pressable';
 import { IngredientIcon } from '@/components/shared/IngredientIcon';
 import { MSIcon } from '@/components/shared/MSIcon';
 import { Txt } from '@/components/shared/Txt';
 import { useApp } from '@/state/AppStore';
-import { colors, springs } from '@/theme/m3Tokens';
+import { colors, easing, motion } from '@/theme/m3Tokens';
 import { haptic } from '@/utils/haptics';
 
 /** The 7 bowls of an Indian masala dabba: jeera in the centre, six spices around it (angles from the prototype). */
@@ -33,10 +33,10 @@ function Bowl({ bowlKey, label, angle }: { bowlKey: string; label: string; angle
   const allowed = !!ing && isVisible(ing);
   const s = useSharedValue(on ? 1 : 0);
   useEffect(() => {
-    s.value = withSpring(on ? 1 : 0, springs.bouncy);
+    s.value = withTiming(on ? 1 : 0, { duration: motion.base, easing: easing.emphasized });
   }, [on, s]);
   const bowlStyle = useAnimatedStyle(() => ({
-    transform: [{ scale: 1 + 0.08 * s.value }],
+    transform: [{ scale: 1 + 0.04 * s.value }],
     backgroundColor: s.value > 0.5 ? colors.primaryContainer : colors.surfaceContainerHigh,
     borderColor: s.value > 0.5 ? colors.primary : colors.outlineVariant,
   }));
@@ -50,7 +50,7 @@ function Bowl({ bowlKey, label, angle }: { bowlKey: string; label: string; angle
         disabled={!ing}
         borderless
         rippleColor={colors.primary}
-        scaleTo={0.9}
+        scaleTo={0.95}
         onPress={() => {
           if (!ing) return;
           if (!allowed) {

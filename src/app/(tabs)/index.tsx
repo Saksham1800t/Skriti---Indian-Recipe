@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { ScrollView, StyleSheet, TextInput, View } from 'react-native';
-import Animated, { FadeIn, LinearTransition, ZoomIn, ZoomOut } from 'react-native-reanimated';
+import Animated, { FadeIn, FadeOut, LinearTransition } from 'react-native-reanimated';
 import { AppBar } from '@/components/shared/AppBar';
 import { IngredientIcon } from '@/components/shared/IngredientIcon';
 import { MSIcon } from '@/components/shared/MSIcon';
@@ -13,7 +13,7 @@ import { OdometerCounter } from '@/components/pantry/OdometerCounter';
 import type { Ingredient } from '@/db/types';
 import { PRESETS, useApp, type PresetKey } from '@/state/AppStore';
 import { usePantryInsights } from '@/state/useRecipeFeed';
-import { colors, fonts } from '@/theme/m3Tokens';
+import { colors, fonts, motion } from '@/theme/m3Tokens';
 import { suggestIngredients } from '@/utils/matchText';
 import { haptic } from '@/utils/haptics';
 
@@ -69,11 +69,11 @@ export default function PantryScreen() {
   const tap = (ing: Ingredient) => (mode === 'include' ? togglePantry(ing.id) : toggleExcluded(ing.id));
   const selectedList = [...pantry].map((id) => byId.get(id)).filter((i): i is Ingredient => !!i);
 
-  const chipFor = (ing: Ingredient, i: number) => {
+  const chipFor = (ing: Ingredient) => {
     const isExc = excluded.has(ing.id);
     const selected = mode === 'include' ? pantry.has(ing.id) : isExc;
     return (
-      <Animated.View key={ing.id} entering={ZoomIn.delay(Math.min(i, 10) * 18).duration(220)} exiting={ZoomOut.duration(160)} layout={LinearTransition.springify().damping(18)}>
+      <Animated.View key={ing.id} entering={FadeIn.duration(motion.base)} exiting={FadeOut.duration(motion.fast)}>
         <M3FilterChip
           label={ing.display_name}
           selected={selected}
@@ -128,7 +128,7 @@ export default function PantryScreen() {
             <Txt variant="labelMedium" color={colors.onSurfaceVariant} style={{ marginBottom: 8 }}>
               MATCHES - tap to {mode === 'include' ? 'add' : 'exclude'}
             </Txt>
-            <View style={styles.chips}>{matches.map(chipFor)}</View>
+            <View style={styles.chips}>{matches.map((m) => chipFor(m))}</View>
           </Animated.View>
         )}
 
@@ -177,9 +177,9 @@ export default function PantryScreen() {
             </View>
           </View>
           {selectedList.length > 0 ? (
-            <Animated.View style={styles.chips} layout={LinearTransition.springify().damping(18)}>
+            <Animated.View style={styles.chips} layout={LinearTransition.duration(motion.base)}>
               {selectedList.map((ing) => (
-                <Animated.View key={ing.id} entering={ZoomIn.duration(200)} exiting={ZoomOut.duration(160)} layout={LinearTransition.springify().damping(18)}>
+                <Animated.View key={ing.id} entering={FadeIn.duration(motion.base)} exiting={FadeOut.duration(motion.fast)}>
                   <M3FilterChip
                     label={ing.display_name}
                     selected
@@ -234,16 +234,16 @@ export default function PantryScreen() {
           const extra = open ? [] : items.slice(COLLAPSED_COUNT).filter((i) => (mode === 'include' ? pantry.has(i.id) : excluded.has(i.id)));
           const list = [...shown, ...extra];
           return (
-            <Animated.View key={category} layout={LinearTransition.springify().damping(20)} style={{ marginTop: 20 }}>
+            <Animated.View key={category} layout={LinearTransition.duration(motion.base)} style={{ marginTop: 20 }}>
               <View style={styles.catHead}>
                 <Txt variant="titleSmall">{category}</Txt>
                 <Txt variant="labelSmall" color={colors.outline}>
                   {items.length}
                 </Txt>
               </View>
-              <Animated.View style={styles.chips} layout={LinearTransition.springify().damping(20)}>
-                {list.map(chipFor)}
-              </Animated.View>
+              <View style={styles.chips}>
+                {list.map((m) => chipFor(m))}
+              </View>
               {items.length > COLLAPSED_COUNT && (
                 <M3Pressable
                   onPress={() =>

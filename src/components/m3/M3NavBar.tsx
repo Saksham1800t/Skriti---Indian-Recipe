@@ -2,10 +2,10 @@ import React, { useEffect } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import type { BottomTabBarProps } from 'expo-router/js-tabs';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import Animated, { interpolateColor, useAnimatedStyle, useSharedValue, withSpring } from 'react-native-reanimated';
+import Animated, { interpolateColor, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 import { M3Pressable } from './M3Pressable';
 import { MSIconMorph } from '@/components/shared/MSIcon';
-import { colors, springs, type as ty } from '@/theme/m3Tokens';
+import { colors, easing, motion, type as ty } from '@/theme/m3Tokens';
 import { haptic } from '@/utils/haptics';
 
 /** Route name -> label + Material Symbol. */
@@ -20,15 +20,15 @@ const TABS: Record<string, { label: string; icon: string }> = {
 function NavItem({ focused, label, icon, onPress, onLongPress }: { focused: boolean; label: string; icon: string; onPress: () => void; onLongPress: () => void }) {
   const active = useSharedValue(focused ? 1 : 0);
   useEffect(() => {
-    active.value = withSpring(focused ? 1 : 0, springs.bouncy);
+    active.value = withTiming(focused ? 1 : 0, { duration: motion.slow, easing: easing.emphasizedDecelerate });
   }, [focused, active]);
 
   // The 64x32dp indicator pill expands from the centre (scaleX 0.35 -> 1) when a tab activates.
   const pill = useAnimatedStyle(() => ({
-    transform: [{ scaleX: 0.35 + 0.65 * Math.min(1.08, Math.max(0, active.value)) }],
+    transform: [{ scaleX: 0.35 + 0.65 * Math.min(1, Math.max(0, active.value)) }],
     backgroundColor: interpolateColor(Math.min(1, Math.max(0, active.value)), [0, 1], ['rgba(255,219,207,0)', colors.secondaryContainer]),
   }));
-  const iconLift = useAnimatedStyle(() => ({ transform: [{ scale: 1 + 0.08 * Math.min(1, Math.max(0, active.value)) }] }));
+  const iconLift = useAnimatedStyle(() => ({ transform: [{ scale: 1 + 0.04 * Math.min(1, Math.max(0, active.value)) }] }));
 
   return (
     <M3Pressable
