@@ -43,7 +43,15 @@ jobs:
 
       - name: Build release APK (arm64)
         working-directory: android
-        run: ./gradlew assembleRelease -PreactNativeArchitectures=arm64-v8a --no-daemon
+        run: |
+          set -o pipefail
+          ./gradlew assembleRelease -PreactNativeArchitectures=arm64-v8a --no-daemon 2>&1 | tee ../build.log
+
+      - name: Show Gradle error summary
+        if: failure()
+        run: |
+          MSG=$(grep -E "What went wrong|error:|Error:|FAILED|Execution failed|Caused by|Could not|not found" -A4 build.log | head -60 | sed 's/%/%25/g' | awk '{printf "%s%%0A", $0}')
+          echo "::error title=Gradle failure::${MSG}"
 
       - name: Name the APK
         run: cp android/app/build/outputs/apk/release/app-release.apk skriti.apk
