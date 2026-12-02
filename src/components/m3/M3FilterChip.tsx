@@ -37,11 +37,16 @@ export function M3FilterChip({ label, selected, onPress, onLongPress, leading, t
     backgroundColor: interpolateColor(sel.value, [0, 1], [colors.surfaceContainerLowest, SELECTED_BG[variant]]),
     borderColor: interpolateColor(sel.value, [0, 1], [colors.outlineVariant, SELECTED_BG[variant]]),
   }));
+  // Chips WITH a leading icon: the check replaces the icon in the same 18dp slot, so selecting never
+  // changes the chip width (and never re-wraps the row). Chips without an icon reveal the check by
+  // growing, the standard M3 behaviour - fine for single-row filter strips.
   const checkWrap = useAnimatedStyle(() => ({
     width: 18 * Math.min(1, Math.max(0, sel.value)),
     opacity: Math.min(1, Math.max(0, sel.value)),
     marginRight: 4 * Math.min(1, Math.max(0, sel.value)),
   }));
+  const iconFade = useAnimatedStyle(() => ({ opacity: 1 - Math.min(1, Math.max(0, sel.value)) }));
+  const checkFade = useAnimatedStyle(() => ({ opacity: Math.min(1, Math.max(0, sel.value)) }));
 
   const fg = selected ? SELECTED_FG[variant] : colors.onSurfaceVariant;
 
@@ -59,14 +64,22 @@ export function M3FilterChip({ label, selected, onPress, onLongPress, leading, t
         accessibilityRole="button"
         accessibilityState={{ selected, disabled }}
         accessibilityLabel={label}
-        style={[styles.inner, { paddingLeft: leading || selected ? 8 : 12, paddingRight: trailing ? 4 : 12 }]}
+        style={[styles.inner, { paddingLeft: leading ? 8 : 12, paddingRight: trailing ? 4 : 12 }]}
       >
-        <Animated.View style={[styles.checkWrap, checkWrap]}>
-          <MSIcon name="check" size={16} color={fg} />
-        </Animated.View>
-        {!selected && leading ? <View style={{ marginRight: 6 }}>{leading}</View> : null}
-        {selected && leading ? <View style={{ marginRight: 6 }}>{leading}</View> : null}
-        <Text numberOfLines={1} style={[ty.labelLarge, { color: fg, fontFamily: selected ? 'PlusJakartaSans_700Bold' : 'PlusJakartaSans_600SemiBold' }]}>
+        {leading ? (
+          <View style={styles.slot}>
+            <Animated.View style={[styles.slotItem, iconFade]}>{leading}</Animated.View>
+            <Animated.View style={[styles.slotItem, checkFade]}>
+              <MSIcon name="check" size={18} color={fg} />
+            </Animated.View>
+          </View>
+        ) : (
+          <Animated.View style={[styles.checkWrap, checkWrap]}>
+            <MSIcon name="check" size={16} color={fg} />
+          </Animated.View>
+        )}
+        {/* same weight in both states: a bolder label would be wider and re-wrap neighbouring chips */}
+        <Text numberOfLines={1} style={[ty.labelLarge, { color: fg, fontFamily: 'PlusJakartaSans_600SemiBold' }]}>
           {label}
         </Text>
         {trailing}
@@ -80,4 +93,6 @@ const styles = StyleSheet.create({
   compact: { height: 28 },
   inner: { flex: 1, flexDirection: 'row', alignItems: 'center' },
   checkWrap: { overflow: 'hidden', alignItems: 'center', justifyContent: 'center', height: 18 },
+  slot: { width: 18, height: 18, marginRight: 6 },
+  slotItem: { position: 'absolute', left: 0, top: 0, width: 18, height: 18, alignItems: 'center', justifyContent: 'center' },
 });
