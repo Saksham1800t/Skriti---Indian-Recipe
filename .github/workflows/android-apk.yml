@@ -38,6 +38,8 @@ jobs:
 
       - name: Gradle settings
         run: |
+          # the generated file has no trailing newline - start on a fresh line
+          echo "" >> android/gradle.properties
           echo "org.gradle.jvmargs=-Xmx4g -XX:MaxMetaspaceSize=1g" >> android/gradle.properties
           echo "org.gradle.daemon=false" >> android/gradle.properties
 
