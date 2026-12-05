@@ -8,11 +8,11 @@ import { colors } from '@/theme/m3Tokens';
 
 /** M3 snackbar: an inverse-surface pill that rises from the bottom, above the nav bar. */
 export function ToastHost() {
-  const { toast } = useApp();
+  const { toast, toastLift } = useApp();
   const insets = useSafeAreaInsets();
   if (!toast) return null;
   return (
-    <View pointerEvents="none" style={[styles.wrap, { bottom: 96 + insets.bottom }]}>
+    <View pointerEvents="none" style={[styles.wrap, { bottom: 96 + insets.bottom + toastLift }]}>
       <Animated.View key={toast.id} entering={FadeInDown.springify().damping(16)} exiting={FadeOutDown.duration(180)} style={styles.snack}>
         <Txt variant="bodyMedium" color="#FFEDE6" style={{ textAlign: 'center' }}>
           {toast.message}

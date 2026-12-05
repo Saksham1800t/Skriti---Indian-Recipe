@@ -1,5 +1,5 @@
-import React, { useMemo, useRef, useState } from 'react';
-import { useRouter } from 'expo-router';
+import React, { useCallback, useMemo, useRef, useState } from 'react';
+import { useFocusEffect, useRouter } from 'expo-router';
 import { ScrollView, StyleSheet, TextInput, View, type ScrollViewInstance } from 'react-native';
 import Animated, { FadeIn, FadeOut, LinearTransition } from 'react-native-reanimated';
 import { AppBar } from '@/components/shared/AppBar';
@@ -28,8 +28,17 @@ export default function PantryScreen() {
   const { ingredients, popularity, pantry, expiring, excluded, isVisible, togglePantry, toggleExcluded, toggleExpiring, clearPantry, applyPreset, aliasIndex, addToPantry, setVoiceOpen, byId, defaultDiet, jainMode, vratMode } = app;
   const { counts } = usePantryInsights();
   const router = useRouter();
+  const { setToastLift } = app;
   const basketRef = useRef<ScrollViewInstance>(null);
   const lastSize = useRef(0);
+  // While this tab is showing its sticky summary bar, toasts sit above it (and drop back when you leave the tab).
+  const barShown = pantry.size > 0;
+  useFocusEffect(
+    useCallback(() => {
+      setToastLift(barShown ? 72 : 0);
+      return () => setToastLift(0);
+    }, [barShown, setToastLift]),
+  );
   const [query, setQuery] = useState('');
   const [mode, setMode] = useState<Mode>('include');
   const [expanded, setExpanded] = useState<Set<string>>(new Set());
@@ -189,7 +198,10 @@ export default function PantryScreen() {
                 showsHorizontalScrollIndicator={false}
                 contentContainerStyle={styles.basketContent}
                 onContentSizeChange={() => {
+                  // growing: follow the newest chip. Shrinking (e.g. a profile replaced the list): go back to the start,
+                  // otherwise the old scroll offset points past the end of the shorter row and it looks empty.
                   if (pantry.size > lastSize.current) basketRef.current?.scrollToEnd({ animated: true });
+                  else if (pantry.size < lastSize.current) basketRef.current?.scrollTo({ x: 0, animated: false });
                   lastSize.current = pantry.size;
                 }}
               >

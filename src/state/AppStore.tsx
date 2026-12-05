@@ -95,6 +95,9 @@ export interface AppContextValue {
 
   toast: Toast | null;
   showToast: (message: string) => void;
+  /** Extra bottom offset (dp) so toasts clear a screen's own floating bar (the Pantry's sticky summary). */
+  toastLift: number;
+  setToastLift: (dp: number) => void;
 
   recipeId: number | null;
   openRecipe: (id: number) => void;
@@ -136,6 +139,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const [saved, setSaved] = useState<Map<number, SavedRow>>(new Map());
   const [version, setVersion] = useState(0);
   const [toast, setToast] = useState<Toast | null>(null);
+  const [toastLift, setToastLift] = useState(0);
   const [recipeId, setRecipeId] = useState<number | null>(null);
   const [cookingId, setCookingId] = useState<number | null>(null);
   const [deckOpen, setDeckOpen] = useState(false);
@@ -436,7 +440,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       togglePantry, addToPantry, removeFromPantry, toggleExpiring, clearPantry, applyPreset, toggleExcluded,
       setJainMode, setVratMode, setDefaultDiet, toggleStaple,
       isSaved, toggleSaved, reloadSaved,
-      toast, showToast,
+      toast, showToast, toastLift, setToastLift,
       recipeId, openRecipe: setRecipeId, closeRecipe: () => setRecipeId(null),
       cookingId, startCooking: setCookingId, stopCooking: () => setCookingId(null),
       deckOpen, setDeckOpen, voiceOpen, setVoiceOpen,
@@ -448,7 +452,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       togglePantry, addToPantry, removeFromPantry, toggleExpiring, clearPantry, applyPreset, toggleExcluded,
       setJainMode, setVratMode, setDefaultDiet, toggleStaple,
       isSaved, toggleSaved, reloadSaved,
-      toast, showToast, recipeId, cookingId, deckOpen, voiceOpen,
+      toast, showToast, toastLift, recipeId, cookingId, deckOpen, voiceOpen,
     ],
   );
 
