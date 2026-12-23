@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { ScrollView, StyleSheet, TextInput, View } from 'react-native';
 import { useSQLiteContext } from 'expo-sqlite';
 import { M3BottomSheet } from '@/components/m3/M3BottomSheet';
@@ -7,15 +7,24 @@ import { M3Pressable } from '@/components/m3/M3Pressable';
 import { IngredientIcon } from '@/components/shared/IngredientIcon';
 import { MSIcon } from '@/components/shared/MSIcon';
 import { Txt } from '@/components/shared/Txt';
-import { createCustomRecipe, saveRecipe, setSavedFolder } from '@/db/userStore';
+import { getRecipeDetail } from '@/db/queries';
+import { createCustomRecipe, saveRecipe, setSavedFolder, updateCustomRecipe } from '@/db/userStore';
 import { useApp } from '@/state/AppStore';
 import { colors, fonts } from '@/theme/m3Tokens';
 import { suggestIngredients } from '@/utils/matchText';
 import { haptic } from '@/utils/haptics';
 import { CUISINE_FILTERS, cuisineLabel } from '@/utils/recipeArt';
 
-/** "Family Recipe" creator: stored as a real recipe so the same offline engine matches it to your pantry. */
-export function CustomRecipeSheet({ visible, onClose }: { visible: boolean; onClose: () => void }) {
+interface Props {
+  visible: boolean;
+  onClose: () => void;
+  /** Set to edit an existing family recipe instead of creating one. */
+  editId?: number | null;
+  onSaved?: () => void;
+}
+
+/** "Family Recipe" editor: stored as a real recipe so the same offline engine matches it to your pantry. */
+export function CustomRecipeSheet({ visible, onClose, editId = null, onSaved }: Props) {
   const db = useSQLiteContext();
   const { ingredients, byId, aliasIndex, isVisible, stapleIds, showToast, bump, reloadSaved } = useApp();
   const [title, setTitle] = useState('');
@@ -25,6 +34,27 @@ export function CustomRecipeSheet({ visible, onClose }: { visible: boolean; onCl
   const [picked, setPicked] = useState<number[]>([]);
   const [method, setMethod] = useState('');
   const [saving, setSaving] = useState(false);
+  const [servings, setServings] = useState(4);
+
+  // editing: start from what is stored
+  useEffect(() => {
+    if (!visible || editId == null) return;
+    let live = true;
+    getRecipeDetail(db, editId).then((d) => {
+      if (!live || !d) return;
+      setTitle(d.title);
+      setCuisine(d.cuisine);
+      setMins(d.prep_cook_mins);
+      setServings(d.servings);
+      setPicked(d.ingredients.map((i) => i.ingredient_id));
+      setMethod(d.steps.map((s) => s.text).join('\n'));
+      setQ('');
+      setSaving(false);
+    });
+    return () => {
+      live = false;
+    };
+  }, [db, editId, visible]);
 
   const suggestions = useMemo(() => {
     const ids = suggestIngredients(q, aliasIndex, 14);
@@ -50,19 +80,26 @@ export function CustomRecipeSheet({ visible, onClose }: { visible: boolean; onCl
       .split('\n')
       .map((s) => s.trim())
       .filter(Boolean);
-    const id = await createCustomRecipe(db, { title: title.trim(), cuisine, minutes: mins, servings: 4, steps, ingredientIds: picked }, ingredients, stapleIds);
-    await saveRecipe(db, id, 'Family Originals');
-    await setSavedFolder(db, id, 'Family Originals');
-    await reloadSaved();
+    const input = { title: title.trim(), cuisine, minutes: mins, servings, steps, ingredientIds: picked };
+    if (editId != null) {
+      await updateCustomRecipe(db, editId, input, ingredients, stapleIds);
+      showToast('Recipe updated');
+    } else {
+      const id = await createCustomRecipe(db, input, ingredients, stapleIds);
+      await saveRecipe(db, id, 'Family Originals');
+      await setSavedFolder(db, id, 'Family Originals');
+      await reloadSaved();
+      showToast('Family recipe saved to your cookbook');
+    }
     bump();
     haptic.success();
-    showToast('Family recipe saved to your cookbook');
+    onSaved?.();
     reset();
     onClose();
   };
 
   return (
-    <M3BottomSheet visible={visible} onClose={onClose} heightFraction={0.92} title="Add a family recipe">
+    <M3BottomSheet visible={visible} onClose={onClose} heightFraction={0.92} title={editId != null ? 'Edit family recipe' : 'Add a family recipe'}>
       <ScrollView contentContainerStyle={{ padding: 20, paddingTop: 4, paddingBottom: 40 }} keyboardShouldPersistTaps="handled">
         <Txt variant="labelMedium" color={colors.onSurfaceVariant} style={styles.label}>
           NAME
@@ -129,7 +166,7 @@ export function CustomRecipeSheet({ visible, onClose }: { visible: boolean; onCl
 
         <M3Pressable disabled={!canSave} onPress={() => void save()} style={[styles.save, !canSave && { opacity: 0.4 }]} rippleColor="#fff" accessibilityRole="button">
           <Txt variant="labelLarge" color={colors.onPrimary}>
-            Save recipe
+            {editId != null ? 'Save changes' : 'Save recipe'}
           </Txt>
         </M3Pressable>
       </ScrollView>

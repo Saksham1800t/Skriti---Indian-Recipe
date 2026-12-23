@@ -1,4 +1,6 @@
 import type { SQLiteDatabase } from 'expo-sqlite';
+import { COURSE_FIXES } from './courseFixes.generated';
+import { applyDataFixes } from './migrations';
 
 /**
  * The pre-built, indexed recipe database (scripts/build_recipes_db.py). expo-sqlite copies this asset
@@ -63,6 +65,7 @@ export const DEFAULT_SETTINGS: Record<string, string> = {
 export async function onInitDatabase(db: SQLiteDatabase): Promise<void> {
   await db.execAsync('PRAGMA journal_mode = WAL; PRAGMA foreign_keys = OFF;');
   await db.execAsync(USER_SCHEMA);
+  await applyDataFixes(db, COURSE_FIXES);
   for (const [key, value] of Object.entries(DEFAULT_SETTINGS)) {
     await db.runAsync('INSERT OR IGNORE INTO user_settings(key, value) VALUES (?, ?)', [key, value]);
   }

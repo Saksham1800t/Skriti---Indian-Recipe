@@ -6,12 +6,13 @@ import { M3Checkbox } from '@/components/m3/M3Checkbox';
 import { M3FilterChip } from '@/components/m3/M3FilterChip';
 import { M3Pressable } from '@/components/m3/M3Pressable';
 import { M3SegmentedBtn } from '@/components/m3/M3SegmentedBtn';
+import { CustomRecipeSheet } from '@/components/recipes/CustomRecipeSheet';
 import { IngredientIcon } from '@/components/shared/IngredientIcon';
 import { MSIcon } from '@/components/shared/MSIcon';
 import { Txt } from '@/components/shared/Txt';
 import { getRecipeDetail } from '@/db/queries';
 import type { RecipeDetail, RecipeIngredientRow } from '@/db/types';
-import { DAYS, MEALS, loadPlan, setPlanSlot, setSavedNote, slotKey } from '@/db/userStore';
+import { DAYS, MEALS, deleteCustomRecipe, loadPlan, setPlanSlot, setSavedNote, slotKey } from '@/db/userStore';
 import { useApp } from '@/state/AppStore';
 import { colors, fonts } from '@/theme/m3Tokens';
 import { formatMinutes, scaleLabel } from '@/utils/format';
@@ -21,14 +22,26 @@ import { cuisineLabel, recipeArt } from '@/utils/recipeArt';
 
 type Mult = '1' | '2' | '4';
 
-function IngredientRow({ row, mult, checked, assumed, onToggle, jain }: { row: RecipeIngredientRow; mult: number; checked: boolean; assumed: boolean; onToggle: () => void; jain: boolean }) {
+interface RowProps {
+  row: RecipeIngredientRow;
+  mult: number;
+  jain: boolean;
+  /** In-kitchen rows: a tick-off box for while you prepare. */
+  ticked?: boolean;
+  onTick?: () => void;
+  assumed?: boolean;
+  /** Missing rows: "I have it" adds the ingredient to the pantry. */
+  onHave?: () => void;
+}
+
+function IngredientRow({ row, mult, jain, ticked = false, onTick, assumed, onHave }: RowProps) {
   const label = scaleLabel(row.raw_label, row.quantity_num, mult);
   return (
     <View style={styles.ingRow}>
-      <M3Checkbox checked={checked} disabled={assumed} onChange={onToggle} variant={jain ? 'jain' : 'default'} accessibilityLabel={row.display_name} />
-      <IngredientIcon iconKey={row.icon_key} size={22} opacity={checked ? 1 : 0.7} />
+      {onTick ? <M3Checkbox checked={ticked} onChange={onTick} variant={jain ? 'jain' : 'default'} accessibilityLabel={`Tick off ${row.display_name}`} /> : null}
+      <IngredientIcon iconKey={row.icon_key} size={22} opacity={ticked ? 0.45 : 1} />
       <View style={{ flex: 1 }}>
-        <Txt variant="bodyMedium" color={checked ? colors.onSurface : colors.onSurface} style={{ fontFamily: fonts.medium }}>
+        <Txt variant="bodyMedium" color={ticked ? colors.outline : colors.onSurface} style={[{ fontFamily: fonts.medium }, ticked && styles.struck]}>
           {label}
         </Txt>
         {assumed ? (
@@ -37,6 +50,14 @@ function IngredientRow({ row, mult, checked, assumed, onToggle, jain }: { row: R
           </Txt>
         ) : null}
       </View>
+      {onHave ? (
+        <M3Pressable onPress={onHave} rippleColor={colors.primary} style={styles.haveBtn} accessibilityRole="button" accessibilityLabel={`Add ${row.display_name} to my pantry`}>
+          <MSIcon name="add" size={16} color={colors.primary} />
+          <Txt variant="labelMedium" color={colors.primary}>
+            I have it
+          </Txt>
+        </M3Pressable>
+      ) : null}
     </View>
   );
 }
@@ -44,18 +65,33 @@ function IngredientRow({ row, mult, checked, assumed, onToggle, jain }: { row: R
 /** Recipe detail: 1x/2x/4x scaler, in-kitchen vs missing checklist, Jain swaps, planner, notes, cooking mode. */
 export function RecipeDetailSheet() {
   const db = useSQLiteContext();
-  const { recipeId, closeRecipe, pantry, assumedStaples, togglePantry, jainMode, isSaved, toggleSaved, saved, showToast, startCooking, openRecipe, bump } = useApp();
+  const { recipeId, closeRecipe, pantry, assumedStaples, addToPantry, jainMode, isSaved, toggleSaved, saved, showToast, startCooking, openRecipe, bump, reloadSaved } = useApp();
   const [detail, setDetail] = useState<RecipeDetail | null>(null);
   const [mult, setMult] = useState<Mult>('1');
   const [note, setNote] = useState('');
   const [plan, setPlan] = useState<Record<string, number>>({});
   const [planning, setPlanning] = useState(false);
+  // family recipes only
+  const [editing, setEditing] = useState(false);
+  const [confirmDelete, setConfirmDelete] = useState(false);
+  // ingredients ticked off while preparing this dish - never touches the pantry
+  const [ticked, setTicked] = useState<Set<number>>(new Set());
+  const tick = (id: number) =>
+    setTicked((prev) => {
+      const next = new Set(prev);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
 
   useEffect(() => {
     if (recipeId == null) return;
     let live = true;
     setDetail(null);
     setMult('1');
+    setTicked(new Set());
+    setEditing(false);
+    setConfirmDelete(false);
     setPlanning(false);
     (async () => {
       const [d, p] = await Promise.all([getRecipeDetail(db, recipeId), loadPlan(db)]);
@@ -70,7 +106,8 @@ export function RecipeDetailSheet() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [db, recipeId]);
 
-  const m = Number(mult);
+  const hasQuantities = !!detail?.ingredients.some((i) => i.quantity_num != null);
+  const m = hasQuantities ? Number(mult) : 1;
   const missing = useMemo(() => (detail ? missingFor(detail, pantry, assumedStaples) : []), [detail, pantry, assumedStaples]);
   const have = useMemo(() => (detail ? detail.ingredients.filter((i) => !missing.includes(i)) : []), [detail, missing]);
   const total = detail?.ingredients.length ?? 0;
@@ -84,6 +121,20 @@ export function RecipeDetailSheet() {
     haptic.success();
     bump();
     showToast(n ? `Added ${n} item${n > 1 ? 's' : ''} to your grocery list` : 'Those items are already on your list');
+  };
+
+  const reloadDetail = () => {
+    if (recipeId != null) void getRecipeDetail(db, recipeId).then(setDetail);
+  };
+
+  const deleteRecipe = async () => {
+    if (!detail) return;
+    await deleteCustomRecipe(db, detail.id);
+    await reloadSaved();
+    haptic.warning();
+    bump();
+    closeRecipe();
+    showToast('Family recipe deleted');
   };
 
   const planSlot = async (slot: string) => {
@@ -138,18 +189,64 @@ export function RecipeDetailSheet() {
                 {detail.diet_type !== 'veg' ? <Badge text={detail.diet_type === 'egg' ? 'Contains egg' : 'Non-veg'} bg={colors.errorContainer} fg={colors.onErrorContainer} /> : null}
               </View>
 
-              {/* serving scaler */}
-              <View style={styles.scaleRow}>
-                <View style={{ flex: 1 }}>
-                  <Txt variant="titleSmall">Servings</Txt>
-                  <Txt variant="bodySmall" color={colors.onSurfaceVariant}>
-                    Makes about {detail.servings * m} - quantities scale automatically
+              {detail.source === 'family' ? (
+                <View style={styles.ownRow}>
+                  {confirmDelete ? (
+                    <>
+                      <Txt variant="bodyMedium" style={{ flex: 1 }}>
+                        Delete this recipe for good?
+                      </Txt>
+                      <M3Pressable onPress={() => setConfirmDelete(false)} rippleColor={colors.primary} style={styles.ownBtn} accessibilityRole="button">
+                        <Txt variant="labelLarge" color={colors.primary}>
+                          Keep
+                        </Txt>
+                      </M3Pressable>
+                      <M3Pressable onPress={() => void deleteRecipe()} rippleColor="#fff" style={[styles.ownBtn, { backgroundColor: colors.error }]} accessibilityRole="button" accessibilityLabel="Confirm delete">
+                        <Txt variant="labelLarge" color="#fff">
+                          Delete
+                        </Txt>
+                      </M3Pressable>
+                    </>
+                  ) : (
+                    <>
+                      <M3Pressable onPress={() => setEditing(true)} rippleColor={colors.primary} style={[styles.ownBtn, styles.outlined]} accessibilityRole="button" accessibilityLabel="Edit recipe">
+                        <MSIcon name="edit" size={18} color={colors.primary} />
+                        <Txt variant="labelLarge" color={colors.primary}>
+                          Edit
+                        </Txt>
+                      </M3Pressable>
+                      <M3Pressable onPress={() => setConfirmDelete(true)} rippleColor={colors.error} style={[styles.ownBtn, styles.outlined]} accessibilityRole="button" accessibilityLabel="Delete recipe">
+                        <MSIcon name="delete" size={18} color={colors.error} />
+                        <Txt variant="labelLarge" color={colors.error}>
+                          Delete
+                        </Txt>
+                      </M3Pressable>
+                    </>
+                  )}
+                </View>
+              ) : null}
+
+              {/* serving scaler - only when there is something to scale */}
+              {hasQuantities ? (
+                <View style={styles.scaleRow}>
+                  <View style={{ flex: 1 }}>
+                    <Txt variant="titleSmall">Servings</Txt>
+                    <Txt variant="bodySmall" color={colors.onSurfaceVariant}>
+                      Makes about {detail.servings * m} - quantities scale automatically
+                    </Txt>
+                  </View>
+                  <View style={{ width: 204 }}>
+                    <M3SegmentedBtn<Mult> options={[{ value: '1', label: '1x' }, { value: '2', label: '2x' }, { value: '4', label: '4x' }]} value={mult} onChange={setMult} />
+                  </View>
+                </View>
+              ) : (
+                <View style={styles.scaleRow}>
+                  <MSIcon name="info" size={20} color={colors.onSurfaceVariant} />
+                  <Txt variant="bodySmall" color={colors.onSurfaceVariant} style={{ flex: 1 }}>
+                    This recipe has no measured quantities, so servings can't be scaled. Check the method and add to taste.
                   </Txt>
                 </View>
-                <View style={{ width: 204 }}>
-                  <M3SegmentedBtn<Mult> options={[{ value: '1', label: '1x' }, { value: '2', label: '2x' }, { value: '4', label: '4x' }]} value={mult} onChange={setMult} />
-                </View>
-              </View>
+              )}
 
               {/* readiness */}
               <View style={styles.ready}>
@@ -206,7 +303,14 @@ export function RecipeDetailSheet() {
                   Nothing yet - add ingredients from the Pantry tab.
                 </Txt>
               ) : (
-                have.map((r) => <IngredientRow key={r.ingredient_id} row={r} mult={m} checked assumed={assumedStaples.has(r.ingredient_id) && !pantry.has(r.ingredient_id)} jain={jainMode} onToggle={() => togglePantry(r.ingredient_id)} />)
+                <>
+                  <Txt variant="labelSmall" color={colors.outline}>
+                    Tick off as you prepare - your pantry stays as it is.
+                  </Txt>
+                  {have.map((r) => (
+                    <IngredientRow key={r.ingredient_id} row={r} mult={m} jain={jainMode} ticked={ticked.has(r.ingredient_id)} onTick={() => tick(r.ingredient_id)} assumed={assumedStaples.has(r.ingredient_id) && !pantry.has(r.ingredient_id)} />
+                  ))}
+                </>
               )}
 
               <Txt variant="titleMedium" style={styles.h}>
@@ -217,7 +321,18 @@ export function RecipeDetailSheet() {
                   Nothing missing.
                 </Txt>
               ) : (
-                missing.map((r) => <IngredientRow key={r.ingredient_id} row={r} mult={m} checked={false} assumed={false} jain={jainMode} onToggle={() => togglePantry(r.ingredient_id)} />)
+                missing.map((r) => (
+                  <IngredientRow
+                    key={r.ingredient_id}
+                    row={r}
+                    mult={m}
+                    jain={jainMode}
+                    onHave={() => {
+                      if (addToPantry([r.ingredient_id])) showToast(`${r.display_name} added to your pantry`);
+                      else showToast(`${r.display_name} is not allowed in the current dietary mode`);
+                    }}
+                  />
+                ))
               )}
               {detail.extras.length > 0 && (
                 <View style={styles.extras}>
@@ -354,6 +469,7 @@ export function RecipeDetailSheet() {
               </Txt>
             </M3Pressable>
           </View>
+          <CustomRecipeSheet visible={editing} editId={detail.id} onClose={() => setEditing(false)} onSaved={reloadDetail} />
         </View>
       ) : (
         <View style={styles.loading}>
@@ -395,6 +511,11 @@ const styles = StyleSheet.create({
   swapHead: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   h: { marginTop: 22, marginBottom: 6 },
   ingRow: { flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: 44 },
+  struck: { textDecorationLine: 'line-through' },
+  ownRow: { flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 16 },
+  ownBtn: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, height: 40, paddingHorizontal: 16, borderRadius: 20 },
+  outlined: { borderWidth: 1, borderColor: colors.outlineVariant },
+  haveBtn: { flexDirection: 'row', alignItems: 'center', gap: 2, height: 32, paddingHorizontal: 10, borderRadius: 16, borderWidth: 1, borderColor: colors.outlineVariant },
   extras: { marginTop: 10, padding: 12, borderRadius: 14, backgroundColor: colors.surfaceContainerLow, gap: 2 },
   infoRow: { flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 16 },
   leftover: { flexDirection: 'row', alignItems: 'center', gap: 10, marginTop: 14, padding: 14, borderRadius: 20, backgroundColor: colors.jainContainer },

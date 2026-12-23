@@ -208,32 +208,77 @@ export interface CustomRecipeInput {
   ingredientIds: number[];
 }
 
-/** Stores a family recipe as a first-class recipe so the same matching engine ranks it. */
-export async function createCustomRecipe(db: SQLiteDatabase, input: CustomRecipeInput, ingredients: Ingredient[], stapleIds: number[]): Promise<number> {
+/** Diet flags and staple bitmask of a family recipe, derived from its ingredients. */
+function describeCustom(input: CustomRecipeInput, ingredients: Ingredient[], stapleIds: number[]) {
   const picked = ingredients.filter((i) => input.ingredientIds.includes(i.id));
-  const jain = picked.every((i) => i.is_jain_safe) ? 1 : 0;
-  const vrat = picked.length > 0 && picked.every((i) => i.is_vrat_safe) ? 1 : 0;
   const nonveg = picked.some((i) => i.category === 'Meat, Fish & Eggs' && i.canonical_name !== 'egg');
   const egg = picked.some((i) => i.canonical_name === 'egg');
-  const diet = nonveg ? 'non-veg' : egg ? 'egg' : 'veg';
-  const steps = input.steps.map((text, i) => ({ step: i + 1, text, timer_secs: null }));
   let mask = 0;
   stapleIds.forEach((id, bit) => {
     if (input.ingredientIds.includes(id)) mask |= 1 << bit;
   });
+  return {
+    picked,
+    mask,
+    jain: picked.every((i) => i.is_jain_safe) ? 1 : 0,
+    vrat: picked.length > 0 && picked.every((i) => i.is_vrat_safe) ? 1 : 0,
+    diet: nonveg ? 'non-veg' : egg ? 'egg' : 'veg',
+    steps: JSON.stringify(input.steps.map((text, i) => ({ step: i + 1, text, timer_secs: null }))),
+  };
+}
+
+async function insertCustomIngredients(db: SQLiteDatabase, recipeId: number, picked: Ingredient[]): Promise<void> {
+  for (const ing of picked) {
+    await db.runAsync('INSERT INTO recipe_ingredients(recipe_id, ingredient_id, quantity_num, unit, raw_label) VALUES (?, ?, NULL, NULL, ?)', [recipeId, ing.id, ing.display_name]);
+  }
+}
+
+/** Stores a family recipe as a first-class recipe so the same matching engine ranks it. */
+export async function createCustomRecipe(db: SQLiteDatabase, input: CustomRecipeInput, ingredients: Ingredient[], stapleIds: number[]): Promise<number> {
+  const d = describeCustom(input, ingredients, stapleIds);
   let newId = 0;
   await serial(() =>
     db.withTransactionAsync(async () => {
-    const res = await db.runAsync(
-      `INSERT INTO recipes(title, cuisine, course, diet_type, is_jain, is_vrat, prep_cook_mins, servings, appliance_tags, instructions_json, source, ingredient_count, staple_mask)
-       VALUES (?, ?, 'Main Course', ?, ?, ?, ?, ?, '[]', ?, 'family', ?, ?)`,
-      [input.title, input.cuisine, diet, jain, vrat, input.minutes, input.servings, JSON.stringify(steps), picked.length, mask],
-    );
-    newId = res.lastInsertRowId;
-    for (const ing of picked) {
-      await db.runAsync('INSERT INTO recipe_ingredients(recipe_id, ingredient_id, quantity_num, unit, raw_label) VALUES (?, ?, NULL, NULL, ?)', [newId, ing.id, ing.display_name]);
-    }
+      const res = await db.runAsync(
+        `INSERT INTO recipes(title, cuisine, course, diet_type, is_jain, is_vrat, prep_cook_mins, servings, appliance_tags, instructions_json, source, ingredient_count, staple_mask)
+         VALUES (?, ?, 'Main Course', ?, ?, ?, ?, ?, '[]', ?, 'family', ?, ?)`,
+        [input.title, input.cuisine, d.diet, d.jain, d.vrat, input.minutes, input.servings, d.steps, d.picked.length, d.mask],
+      );
+      newId = res.lastInsertRowId;
+      await insertCustomIngredients(db, newId, d.picked);
     }),
   );
   return newId;
+}
+
+/** Rewrites a family recipe in place (same id, so it stays saved, planned and noted). Bundled recipes are never touched. */
+export async function updateCustomRecipe(db: SQLiteDatabase, id: number, input: CustomRecipeInput, ingredients: Ingredient[], stapleIds: number[]): Promise<void> {
+  const d = describeCustom(input, ingredients, stapleIds);
+  await serial(() =>
+    db.withTransactionAsync(async () => {
+      const res = await db.runAsync(
+        `UPDATE recipes SET title = ?, cuisine = ?, diet_type = ?, is_jain = ?, is_vrat = ?, prep_cook_mins = ?, servings = ?, instructions_json = ?, ingredient_count = ?, staple_mask = ?
+         WHERE id = ? AND source = 'family'`,
+        [input.title, input.cuisine, d.diet, d.jain, d.vrat, input.minutes, input.servings, d.steps, d.picked.length, d.mask, id],
+      );
+      if (!res.changes) return;
+      await db.runAsync('DELETE FROM recipe_ingredients WHERE recipe_id = ?', [id]);
+      await insertCustomIngredients(db, id, d.picked);
+    }),
+  );
+}
+
+/** Removes a family recipe and everything that points at it. The cooked journal keeps its history. */
+export async function deleteCustomRecipe(db: SQLiteDatabase, id: number): Promise<void> {
+  await serial(() =>
+    db.withTransactionAsync(async () => {
+      const own = await db.getFirstAsync<{ id: number }>("SELECT id FROM recipes WHERE id = ? AND source = 'family'", [id]);
+      if (!own) return;
+      // linked rows first, then the recipe itself
+      await db.runAsync('DELETE FROM recipe_ingredients WHERE recipe_id = ?', [id]);
+      await db.runAsync('DELETE FROM saved_recipes WHERE recipe_id = ?', [id]);
+      await db.runAsync('DELETE FROM meal_plan WHERE recipe_id = ?', [id]);
+      await db.runAsync('DELETE FROM recipes WHERE id = ?', [id]);
+    }),
+  );
 }

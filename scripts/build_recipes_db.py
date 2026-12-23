@@ -35,6 +35,8 @@ from pathlib import Path
 
 import pandas as pd
 
+from course_rules import classify_course
+
 ROOT = Path(__file__).resolve().parent.parent
 SCRIPTS = ROOT / "scripts"
 DEFAULT_DATA = Path(os.environ.get("SKRITI_DATA", ROOT.parent / "skriti-data"))
@@ -267,13 +269,6 @@ TITLE_REGION_HINTS = [
     ("Bengali", ["macher", "posto", "shorshe", "bengali", "mishti", "rosogolla", "luchi", "kosha", "chingri", "bhaja", "sandesh", "payesh", "begun", "aloo posto", "ilish", "doi"]),
     ("North Indian", ["paneer", "makhani", "tikka", "naan", "paratha", "rajma", "chole", "dal tadka", "dal makhani", "kofta", "palak", "saag", "makki", "tandoori", "kadai", "butter chicken", "korma", "biryani", "pulao", "aloo gobi", "bhindi", "matar", "kulcha", "bhature", "puri", "halwa", "kheer", "lassi", "raita", "jeera aloo", "baingan bharta", "amritsari", "punjabi", "dum aloo"]),
 ]
-COURSE_RULES = [
-    ("Beverage", ["lassi", "smoothie", "shake", "juice", "tea", "coffee", "cooler", "lemonade", "sharbat", "milkshake", "mocktail", "soup shot", "buttermilk", "chaas", "thandai", "kadha", "punch", "latte", "drink"]),
-    ("Dessert", ["halwa", "kheer", "payasam", "ladoo", "laddu", "barfi", "burfi", "cake", "pudding", "ice cream", "cookie", "cookies", "jalebi", "gulab jamun", "mousse", "brownie", "rasgulla", "shrikhand", "peda", "mithai", "tart", "pie", "custard", "kulfi", "brittle", "chikki", "payesam", "sheera", "mithai", "cupcake", "muffin", "fudge", "truffle", "tiramisu", "panna cotta", "cheesecake", "trifle", "parfait", "crumble", "rabri", "modak", "sandesh", "rasmalai", "falooda"]),
-    ("Breakfast", ["upma", "poha", "idli", "dosa", "uttapam", "paratha", "cheela", "chilla", "pancake", "omelette", "omelet", "oats", "porridge", "toast", "breakfast", "pongal", "thepla", "appam", "puttu", "waffle", "cereal", "granola", "muesli", "sheera", "bhurji", "paratha"]),
-    ("Side", ["raita", "chutney", "salad", "pickle", "achar", "papad", "dip", "podi", "salsa", "sauce", "relish", "dressing", "slaw", "guacamole", "hummus", "pachadi", "thogayal", "gojju", "kosambari", "kachumber", "koshimbir"]),
-    ("Snack", ["pakora", "pakoda", "bhajiya", "tikki", "cutlet", "samosa", "chaat", "vada", "sandwich", "roll", "kachori", "dhokla", "khandvi", "chips", "popcorn", "kebab", "kabab", "bhel", "puri", "fritter", "nuggets", "bites", "tacos", "taco", "nachos", "quesadilla", "wrap", "burger", "pizza", "bruschetta", "croquette", "momos", "spring roll", "manchurian", "tortilla", "canape", "balls", "energy bite", "sliders", "poppers", "wedges", "fries", "mathri", "namkeen", "murukku", "chakli", "bonda", "bajji", "pav", "garlic bread", "toastie", "frankie", "sev", "bhakarwadi"]),
-]
 TIFFIN_WORDS = ["paratha", "sandwich", "roll", "wrap", "poha", "upma", "pulao", "pilaf", "thepla", "dhokla", "cutlet", "tikki", "burger", "fried rice", "noodles", "lemon rice", "curd rice", "khichdi", "bhurji", "sukhi", "puri", "muffin", "frankie", "kathi", "idli", "vada", "pasta", "tacos", "taco", "quesadilla", "pizza", "bread", "toast", "rice", "cheela", "chilla", "dry"]
 OVEN_RE = re.compile(r"\b(bake|baked|baking|oven|preheat|broil|roast in|grill in)\b", re.I)
 VESSELS = ["pressure cooker", "kadai", "kadhai", "pan", "pot", "wok", "skillet", "saucepan", "tawa", "tava", "steamer", "griddle", "frying pan", "casserole", "dutch oven"]
@@ -281,14 +276,6 @@ VESSELS = ["pressure cooker", "kadai", "kadhai", "pan", "pot", "wok", "skillet",
 
 def contains_term(text: str, terms: list[str]) -> bool:
     return any(re.search(rf"\b{re.escape(t)}\b", text) for t in terms)
-
-
-def classify_course(title: str, default="Main Course") -> str:
-    t = title.lower()
-    for course, words in COURSE_RULES:
-        if contains_term(t, words):
-            return course
-    return default
 
 
 def appliance_tags(title: str, text: str, course: str) -> list[str]:
@@ -738,7 +725,7 @@ def write_db(b: Builder, recipes: list[dict], out_path: Path) -> None:
 
     con.execute("INSERT INTO build_meta VALUES ('built_at', ?)", (time.strftime("%Y-%m-%d"),))
     con.execute("INSERT INTO build_meta VALUES ('recipe_count', ?)", (str(len(recipes)),))
-    con.execute("PRAGMA user_version = 1")
+    con.execute("PRAGMA user_version = 2")
     con.commit()
     con.execute("ANALYZE")
     con.commit()
