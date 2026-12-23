@@ -1,6 +1,6 @@
 /** Local persistence for pantry, expiring flags, excludes, settings, saved, grocery, planner and journal. */
 import type { SQLiteDatabase } from 'expo-sqlite';
-import type { GroceryRow, Ingredient, JournalRow, SavedRow } from './types';
+import type { GroceryRow, GrocerySource, Ingredient, JournalRow, SavedRow } from './types';
 
 const now = () => Date.now();
 
@@ -127,36 +127,81 @@ export function aisleFor(ing: Pick<Ingredient, 'category' | 'canonical_name'>): 
 }
 
 export async function loadGrocery(db: SQLiteDatabase): Promise<GroceryRow[]> {
-  return db.getAllAsync<GroceryRow>('SELECT * FROM grocery_items ORDER BY checked ASC, id ASC');
+  const items = await db.getAllAsync<Omit<GroceryRow, 'sources'>>('SELECT * FROM grocery_items ORDER BY checked ASC, id ASC');
+  const sources = await db.getAllAsync<GrocerySource & { item_id: number }>('SELECT * FROM grocery_sources ORDER BY rowid');
+  const byItem = new Map<number, GrocerySource[]>();
+  for (const { item_id, ...source } of sources) {
+    const list = byItem.get(item_id) ?? [];
+    list.push(source);
+    byItem.set(item_id, list);
+  }
+  return items.map((it) => ({ ...it, sources: byItem.get(it.id) ?? [] }));
 }
 
-/** Adds items, skipping labels already on the (unchecked) list. Returns how many were added. */
-export async function addGrocery(db: SQLiteDatabase, items: { label: string; aisle: string }[]): Promise<number> {
+export interface GroceryInput {
+  label: string;
+  aisle: string;
+  ingredientId?: number | null;
+  source?: GrocerySource;
+}
+
+/**
+ * Adds to the list, combining with an unbought line for the same ingredient (or the same label). A recipe
+ * counts once per line: adding it again replaces its quantity instead of doubling it.
+ */
+export async function addGrocery(db: SQLiteDatabase, items: GroceryInput[]): Promise<{ added: number; updated: number }> {
   let added = 0;
+  let updated = 0;
   await serial(() =>
     db.withTransactionAsync(async () => {
-    for (const it of items) {
-      const dup = await db.getFirstAsync<{ id: number }>('SELECT id FROM grocery_items WHERE lower(label) = lower(?) AND checked = 0', [it.label]);
-      if (!dup) {
-        await db.runAsync('INSERT INTO grocery_items(label, aisle, checked) VALUES (?, ?, 0)', [it.label, it.aisle]);
-        added++;
+      for (const it of items) {
+        const found = await db.getFirstAsync<{ id: number }>(
+          'SELECT id FROM grocery_items WHERE checked = 0 AND (ingredient_id = ? OR lower(label) = lower(?)) ORDER BY id LIMIT 1',
+          [it.ingredientId ?? null, it.label],
+        );
+        let itemId = found?.id;
+        if (itemId == null) {
+          const res = await db.runAsync('INSERT INTO grocery_items(label, aisle, checked, ingredient_id) VALUES (?, ?, 0, ?)', [it.label, it.aisle, it.ingredientId ?? null]);
+          itemId = res.lastInsertRowId;
+          added++;
+        } else if (it.source) {
+          updated++;
+        }
+        if (it.source) {
+          await db.runAsync(
+            `INSERT INTO grocery_sources(item_id, recipe_id, recipe_title, quantity_num, unit) VALUES (?, ?, ?, ?, ?)
+             ON CONFLICT(item_id, recipe_id) DO UPDATE SET recipe_title = excluded.recipe_title, quantity_num = excluded.quantity_num, unit = excluded.unit`,
+            [itemId, it.source.recipe_id, it.source.recipe_title, it.source.quantity_num, it.source.unit],
+          );
+        }
       }
-    }
     }),
   );
-  return added;
+  return { added, updated };
 }
 
 export async function toggleGrocery(db: SQLiteDatabase, id: number, checked: boolean): Promise<void> {
   await db.runAsync('UPDATE grocery_items SET checked = ? WHERE id = ?', [checked ? 1 : 0, id]);
 }
 
+export async function removeGroceryItems(db: SQLiteDatabase, ids: number[]): Promise<void> {
+  await serial(() =>
+    db.withTransactionAsync(async () => {
+      for (const id of ids) {
+        await db.runAsync('DELETE FROM grocery_sources WHERE item_id = ?', [id]);
+        await db.runAsync('DELETE FROM grocery_items WHERE id = ?', [id]);
+      }
+    }),
+  );
+}
+
 export async function clearCheckedGrocery(db: SQLiteDatabase): Promise<void> {
-  await db.runAsync('DELETE FROM grocery_items WHERE checked = 1');
+  const rows = await db.getAllAsync<{ id: number }>('SELECT id FROM grocery_items WHERE checked = 1');
+  await removeGroceryItems(db, rows.map((r) => r.id));
 }
 
 export async function removeGrocery(db: SQLiteDatabase, id: number): Promise<void> {
-  await db.runAsync('DELETE FROM grocery_items WHERE id = ?', [id]);
+  await removeGroceryItems(db, [id]);
 }
 
 // ---------------------------------------------------------------- meal plan

@@ -9,10 +9,12 @@ import { copyFileSync, mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
-import { applyDataFixes } from '../src/db/migrations.ts';
+import { applyDataFixes, ensureGrocerySchema } from '../src/db/migrations.ts';
+import { combineQuantities } from '../src/utils/format.ts';
+import { buildAliasIndex, exactIngredient } from '../src/utils/matchText.ts';
 import { COURSE_FIXES } from '../src/db/courseFixes.generated.ts';
-import { createCustomRecipe, deleteCustomRecipe, saveRecipe, setPlanSlot, updateCustomRecipe } from '../src/db/userStore.ts';
-import { getRecipeDetail, loadIngredients, loadStapleIds, rankRecipes } from '../src/db/queries.ts';
+import { addGrocery, clearCheckedGrocery, createCustomRecipe, deleteCustomRecipe, loadGrocery, removeGrocery, saveRecipe, setPlanSlot, toggleGrocery, updateCustomRecipe } from '../src/db/userStore.ts';
+import { getRecipeDetail, loadAliases, loadIngredients, loadStapleIds, rankRecipes } from '../src/db/queries.ts';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const dir = mkdtempSync(path.join(tmpdir(), 'skriti-test-'));
@@ -111,4 +113,62 @@ test('family recipe: create, edit in place, delete; bundled recipes are protecte
   for (const t of ['recipes WHERE id', 'recipe_ingredients WHERE recipe_id', 'saved_recipes WHERE recipe_id', 'meal_plan WHERE recipe_id']) {
     assert.equal(one<{ n: number }>(`SELECT COUNT(*) n FROM ${t} = ${rid}`).n, 0, t);
   }
+});
+
+test('quantities add up across recipes', () => {
+  const q = (quantity_num: number | null, unit: string | null) => ({ quantity_num, unit });
+  assert.equal(combineQuantities([q(0.5, 'cup'), q(4, 'tbsp')]), '3/4 cup');
+  assert.equal(combineQuantities([q(1, 'tsp'), q(2, 'tsp')]), '3 tsp', 'one unit stays as written');
+  assert.equal(combineQuantities([q(600, 'g'), q(0.5, 'kg')]), '1.1 kg');
+  assert.equal(combineQuantities([q(2, null), q(3, null)]), '5');
+  assert.equal(combineQuantities([q(1, 'cup'), q(200, 'g')]), '1 cup + 200 g', 'cannot convert volume to weight');
+  assert.equal(combineQuantities([q(2, 'bunch'), q(null, null)]), '2 bunches + more');
+  assert.equal(combineQuantities([q(null, null)]), '');
+  assert.equal(combineQuantities([]), '');
+});
+
+test('grocery: an older list is upgraded, recipes combine, and removal cleans up', async () => {
+  const ingredients = await loadIngredients(db);
+  const tomato = ingredients.find((i) => i.canonical_name === 'tomato')!;
+  // the table as the previous version of the app created it
+  raw.exec("CREATE TABLE grocery_items (id INTEGER PRIMARY KEY AUTOINCREMENT, label TEXT NOT NULL, aisle TEXT NOT NULL, checked INTEGER NOT NULL DEFAULT 0)");
+  raw.prepare('INSERT INTO grocery_items(label, aisle) VALUES (?, ?)').run(tomato.display_name, 'Produce');
+  await ensureGrocerySchema(db);
+  await ensureGrocerySchema(db); // every launch
+  let list = await loadGrocery(db);
+  assert.equal(list[0].ingredient_id, tomato.id, 'existing line matched to its ingredient');
+
+  const need = (recipe_id: number, quantity_num: number) => ({
+    label: tomato.display_name, aisle: 'Produce', ingredientId: tomato.id,
+    source: { recipe_id, recipe_title: `Recipe ${recipe_id}`, quantity_num, unit: null },
+  });
+  await addGrocery(db, [need(1, 2)]);
+  await addGrocery(db, [need(2, 3)]);
+  await addGrocery(db, [need(1, 4)]); // same recipe again at 2x: replaces, not adds
+  list = await loadGrocery(db);
+  assert.equal(list.length, 1, 'one line for tomato');
+  assert.equal(list[0].sources.length, 2);
+  assert.equal(combineQuantities(list[0].sources), '7');
+
+  // something already bought is not merged into; a new line starts
+  await toggleGrocery(db, list[0].id, true);
+  assert.deepEqual(await addGrocery(db, [need(3, 1)]), { added: 1, updated: 0 });
+  assert.equal((await loadGrocery(db)).length, 2);
+
+  await clearCheckedGrocery(db);
+  list = await loadGrocery(db);
+  assert.equal(list.length, 1);
+  await removeGrocery(db, list[0].id);
+  assert.equal(one<{ n: number }>('SELECT COUNT(*) n FROM grocery_sources').n, 0, 'no orphaned sources');
+});
+
+test('typed grocery items are recognised only when they name an ingredient', async () => {
+  const index = buildAliasIndex(await loadAliases(db));
+  const ingredients = await loadIngredients(db);
+  const name = (t: string) => ingredients.find((i) => i.id === exactIngredient(t, index))?.canonical_name;
+  assert.equal(name('hara dhaniya') ?? name('hara dhania'), 'coriander');
+  assert.equal(name('aloo'), 'potato');
+  assert.equal(name('Tomatoes'), 'tomato');
+  assert.equal(name('dish soap'), undefined);
+  assert.equal(name('paneer for the party'), undefined);
 });

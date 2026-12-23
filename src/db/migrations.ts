@@ -22,3 +22,24 @@ export async function applyDataFixes(db: SQLiteDatabase, courseFixes: Record<str
     await db.execAsync(`PRAGMA user_version = ${DATA_VERSION}`);
   });
 }
+
+/**
+ * Grocery lines remember their ingredient and the recipes that asked for them. Installs from before this
+ * get the column added, and existing lines are matched to ingredients by name. Safe to run every launch.
+ */
+export async function ensureGrocerySchema(db: SQLiteDatabase): Promise<void> {
+  await db.execAsync(`
+    CREATE TABLE IF NOT EXISTS grocery_sources (
+      item_id INTEGER NOT NULL,
+      recipe_id INTEGER NOT NULL,
+      recipe_title TEXT NOT NULL,
+      quantity_num REAL,
+      unit TEXT,
+      PRIMARY KEY (item_id, recipe_id)
+    );
+  `);
+  const columns = await db.getAllAsync<{ name: string }>('PRAGMA table_info(grocery_items)');
+  if (columns.some((c) => c.name === 'ingredient_id')) return;
+  await db.execAsync('ALTER TABLE grocery_items ADD COLUMN ingredient_id INTEGER');
+  await db.execAsync('UPDATE grocery_items SET ingredient_id = (SELECT id FROM ingredients WHERE lower(display_name) = lower(grocery_items.label))');
+}

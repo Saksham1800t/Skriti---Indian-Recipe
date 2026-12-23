@@ -150,3 +150,9 @@ export function suggestIngredients(query: string, index: AliasIndex, limit = 8):
   }
   return [...starts, ...wordStarts, ...contains].slice(0, limit);
 }
+
+/** The ingredient a whole typed item names ("dhaniya", "tomatoes"), or undefined. No guessing: "dish soap" stays unknown. */
+export function exactIngredient(text: string, index: AliasIndex): number | undefined {
+  const toks = tokenize(text);
+  return toks.length && toks.length <= index.maxWords ? lookup(index, toks) : undefined;
+}

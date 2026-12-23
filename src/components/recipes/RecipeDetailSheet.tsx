@@ -16,7 +16,7 @@ import { DAYS, MEALS, deleteCustomRecipe, loadPlan, setPlanSlot, setSavedNote, s
 import { useApp } from '@/state/AppStore';
 import { colors, fonts } from '@/theme/m3Tokens';
 import { formatMinutes, scaleLabel } from '@/utils/format';
-import { addIngredientsToGrocery, missingFor } from '@/utils/grocery';
+import { addIngredientsToGrocery, grocerySummary, missingFor } from '@/utils/grocery';
 import { haptic } from '@/utils/haptics';
 import { cuisineLabel, recipeArt } from '@/utils/recipeArt';
 
@@ -116,11 +116,11 @@ export function RecipeDetailSheet() {
   const isSavedNow = recipeId != null && isSaved(recipeId);
 
   const addMissing = async () => {
-    if (!missing.length) return;
-    const n = await addIngredientsToGrocery(db, missing);
+    if (!detail || !missing.length) return;
+    const result = await addIngredientsToGrocery(db, missing, detail, m);
     haptic.success();
     bump();
-    showToast(n ? `Added ${n} item${n > 1 ? 's' : ''} to your grocery list` : 'Those items are already on your list');
+    showToast(grocerySummary(result));
   };
 
   const reloadDetail = () => {

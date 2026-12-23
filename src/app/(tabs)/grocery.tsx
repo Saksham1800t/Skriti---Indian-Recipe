@@ -13,6 +13,7 @@ import { getRecipeDetail, getRankedByIds, rankRecipes } from '@/db/queries';
 import type { GroceryRow, RankedRecipe } from '@/db/types';
 import {
   AISLES,
+  aisleFor,
   DAYS,
   MEALS,
   addGrocery,
@@ -20,6 +21,7 @@ import {
   loadGrocery,
   loadPlan,
   removeGrocery,
+  removeGroceryItems,
   setPlanSlot,
   slotKey,
   toggleGrocery,
@@ -28,7 +30,9 @@ import {
 } from '@/db/userStore';
 import { useApp } from '@/state/AppStore';
 import { colors, fonts } from '@/theme/m3Tokens';
-import { addIngredientsToGrocery, missingFor } from '@/utils/grocery';
+import { combineQuantities } from '@/utils/format';
+import { addIngredientsToGrocery, grocerySummary, missingFor } from '@/utils/grocery';
+import { exactIngredient } from '@/utils/matchText';
 import { haptic } from '@/utils/haptics';
 import { shareGrocery } from '@/utils/whatsapp';
 
@@ -36,7 +40,7 @@ type Tab = 'list' | 'planner';
 
 export default function GroceryScreen() {
   const db = useSQLiteContext();
-  const { version, bump, showToast, pantry, assumedStaples, baseFilters, stapleIds, openRecipe, saved } = useApp();
+  const { version, bump, showToast, pantry, assumedStaples, baseFilters, stapleIds, openRecipe, saved, aliasIndex, byId, isVisible, addToPantry } = useApp();
   const [tab, setTab] = useState<Tab>('list');
   const [items, setItems] = useState<GroceryRow[]>([]);
   const [draft, setDraft] = useState('');
@@ -71,7 +75,9 @@ export default function GroceryScreen() {
   const addManual = async () => {
     const label = draft.trim();
     if (!label) return;
-    await addGrocery(db, [{ label: label[0].toUpperCase() + label.slice(1), aisle: 'Spices & Pantry' }]);
+    const id = exactIngredient(label, aliasIndex);
+    const ing = id != null ? byId.get(id) : undefined;
+    await addGrocery(db, [{ label: label[0].toUpperCase() + label.slice(1), aisle: ing ? aisleFor(ing) : 'Spices & Pantry', ingredientId: ing?.id }]);
     setDraft('');
     haptic.tap();
     void reload();
@@ -84,21 +90,40 @@ export default function GroceryScreen() {
   };
 
   const unchecked = items.filter((i) => !i.checked).length;
+  // bought items that name a known ingredient allowed by the current dietary mode
+  const movable = items.filter((i) => {
+    const ing = i.ingredient_id != null ? byId.get(i.ingredient_id) : undefined;
+    return !!i.checked && !!ing && isVisible(ing);
+  });
+
+  const moveToPantry = async () => {
+    const stay = items.filter((i) => i.checked).length - movable.length;
+    addToPantry(movable.map((i) => i.ingredient_id as number));
+    await removeGroceryItems(db, movable.map((i) => i.id));
+    haptic.success();
+    bump();
+    showToast(`Moved ${movable.length} to your pantry${stay ? ` - ${stay} stayed on the list` : ''}`);
+    void reload();
+  };
 
   const addWeekMissing = async () => {
-    const ids = [...new Set(Object.values(plan))];
-    if (!ids.length) {
+    const times = new Map<number, number>();
+    for (const id of Object.values(plan)) times.set(id, (times.get(id) ?? 0) + 1);
+    if (!times.size) {
       showToast('Plan a few meals first');
       return;
     }
-    let added = 0;
-    for (const id of ids) {
+    const total = { added: 0, updated: 0 };
+    for (const [id, count] of times) {
       const d = await getRecipeDetail(db, id);
-      if (d) added += await addIngredientsToGrocery(db, missingFor(d, pantry, assumedStaples));
+      if (!d) continue;
+      const r = await addIngredientsToGrocery(db, missingFor(d, pantry, assumedStaples), d, count);
+      total.added += r.added;
+      total.updated += r.updated;
     }
     haptic.success();
     bump();
-    showToast(added ? `Added ${added} missing item${added > 1 ? 's' : ''} for the week` : 'You already have everything for this week');
+    showToast(total.added || total.updated ? grocerySummary(total) : 'You already have everything for this week');
     setTab('list');
   };
 
@@ -133,7 +158,7 @@ export default function GroceryScreen() {
             </View>
 
             <View style={styles.addRow}>
-              <TextInput value={draft} onChangeText={setDraft} onSubmitEditing={() => void addManual()} placeholder="Add an item (e.g. dhaniya)" placeholderTextColor={colors.outline} style={styles.addInput} returnKeyType="done" accessibilityLabel="Add grocery item" />
+              <TextInput value={draft} onChangeText={setDraft} onSubmitEditing={() => void addManual()} placeholder="Add an item (e.g. tomatoes)" placeholderTextColor={colors.outline} style={styles.addInput} returnKeyType="done" accessibilityLabel="Add grocery item" />
               <M3Pressable onPress={() => void addManual()} style={styles.addBtn} rippleColor={colors.onPrimaryContainer} accessibilityLabel="Add item">
                 <MSIcon name="add" size={24} color={colors.onPrimaryContainer} />
               </M3Pressable>
@@ -158,9 +183,19 @@ export default function GroceryScreen() {
                   {rows.map((r) => (
                     <View key={r.id} style={styles.itemRow}>
                       <M3Checkbox checked={!!r.checked} onChange={() => void toggle(r)} accessibilityLabel={r.label} />
-                      <Txt variant="bodyLarge" style={[{ flex: 1 }, r.checked ? styles.struck : null]}>
-                        {r.label}
-                      </Txt>
+                      <View style={{ flex: 1, paddingVertical: 4 }}>
+                        <Txt variant="bodyLarge" style={r.checked ? styles.struck : null}>
+                          {r.label}
+                          {combineQuantities(r.sources) ? (
+                            <Txt variant="labelLarge" color={r.checked ? colors.outline : colors.primary}>{`  ${combineQuantities(r.sources)}`}</Txt>
+                          ) : null}
+                        </Txt>
+                        {r.sources.length ? (
+                          <Txt variant="labelSmall" color={colors.outline} numberOfLines={2}>
+                            {r.sources.map((x) => x.recipe_title).join(', ')}
+                          </Txt>
+                        ) : null}
+                      </View>
                       <M3Pressable
                         borderless
                         onPress={async () => {
@@ -177,6 +212,14 @@ export default function GroceryScreen() {
                   ))}
                 </Animated.View>
               ))
+            )}
+            {movable.length > 0 && (
+              <M3Pressable onPress={() => void moveToPantry()} style={styles.weekBtn} rippleColor={colors.onPrimaryContainer} accessibilityRole="button">
+                <MSIcon name="kitchen" size={20} color={colors.onPrimaryContainer} />
+                <Txt variant="labelLarge" color={colors.onPrimaryContainer}>
+                  Move {movable.length} bought to pantry
+                </Txt>
+              </M3Pressable>
             )}
             {items.some((i) => i.checked) && (
               <M3Pressable

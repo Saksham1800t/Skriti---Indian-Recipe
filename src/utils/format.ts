@@ -90,3 +90,61 @@ export function relativeDay(ts: number): string {
   if (days < 7) return `${days} days ago`;
   return new Date(ts).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' });
 }
+
+export interface Amount {
+  quantity_num: number | null;
+  unit: string | null;
+}
+
+/** Units that convert into each other, as multiples of the smallest one. */
+const FAMILIES: { base: Record<string, number>; show: (total: number) => [number, string] }[] = [
+  {
+    base: { tsp: 1, tbsp: 3, cup: 48 },
+    show: (t) => (t >= 12 ? [t / 48, 'cup'] : t >= 3 ? [t / 3, 'tbsp'] : [t, 'tsp']),
+  },
+  { base: { g: 1, kg: 1000 }, show: (t) => (t >= 1000 ? [t / 1000, 'kg'] : [t, 'g']) },
+  { base: { ml: 1, l: 1000 }, show: (t) => (t >= 1000 ? [t / 1000, 'l'] : [t, 'ml']) },
+];
+
+const NO_PLURAL = new Set(['tsp', 'tbsp', 'g', 'kg', 'ml', 'l', 'oz', 'lb', 'cm']);
+
+function withUnit(n: number, unit: string): string {
+  if (!unit) return formatNumber(n);
+  // metric totals read better as decimals (1.1 kg, not 1 1/8 kg)
+  if (unit === 'kg' || unit === 'l') return `${Math.round(n * 100) / 100} ${unit}`;
+  const plural = n > 1 && !NO_PLURAL.has(unit) ? (/(ch|sh)$/.test(unit) ? `${unit}es` : `${unit}s`) : unit;
+  return `${formatNumber(n)} ${plural}`;
+}
+
+/**
+ * Adds up what several recipes need: "1/2 cup" + "4 tbsp" -> "3/4 cup". Units that cannot be converted are
+ * listed side by side, and "+ more" marks that some recipe gave no amount.
+ */
+export function combineQuantities(parts: Amount[]): string {
+  const totals = new Map<string, { amount: number; family: number; only: string | null }>();
+  let unmeasured = 0;
+  for (const p of parts) {
+    if (p.quantity_num == null || !(p.quantity_num > 0)) {
+      unmeasured++;
+      continue;
+    }
+    const unit = p.unit ?? '';
+    const family = FAMILIES.findIndex((f) => unit in f.base);
+    const key = family >= 0 ? `family${family}` : unit;
+    const prev = totals.get(key);
+    const amount = p.quantity_num * (family >= 0 ? FAMILIES[family].base[unit] : 1);
+    totals.set(key, {
+      amount: (prev?.amount ?? 0) + amount,
+      family,
+      // one single unit throughout: keep it as the recipes wrote it
+      only: !prev || prev.only === unit ? unit : null,
+    });
+  }
+  const text = [...totals.values()].map(({ amount, family, only }) => {
+    if (family < 0) return withUnit(amount, only ?? '');
+    if (only) return withUnit(amount / FAMILIES[family].base[only], only);
+    return withUnit(...FAMILIES[family].show(amount));
+  });
+  if (!text.length) return '';
+  return text.join(' + ') + (unmeasured ? ' + more' : '');
+}

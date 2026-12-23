@@ -120,11 +120,22 @@ export interface SavedRow {
   saved_at: number;
 }
 
+/** Which recipe put an item on the list, and how much it needs. */
+export interface GrocerySource {
+  recipe_id: number;
+  recipe_title: string;
+  quantity_num: number | null;
+  unit: string | null;
+}
+
 export interface GroceryRow {
   id: number;
   label: string;
   aisle: string;
   checked: number;
+  /** Catalog ingredient, when known: used to combine items and to move bought ones into the pantry. */
+  ingredient_id: number | null;
+  sources: GrocerySource[];
 }
 
 export interface JournalRow {

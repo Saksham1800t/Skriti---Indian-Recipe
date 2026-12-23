@@ -1,6 +1,7 @@
 import { Share } from 'react-native';
 import type { GroceryRow } from '@/db/types';
 import { AISLES } from '@/db/userStore';
+import { combineQuantities } from './format';
 
 /** Formats the grocery list for WhatsApp (bold aisle headers, checkmarks) signed "Sent from Skriti". */
 export function groceryMessage(items: GroceryRow[]): string {
@@ -16,7 +17,10 @@ export function groceryMessage(items: GroceryRow[]): string {
     const list = byAisle.get(aisle);
     if (!list?.length) continue;
     lines.push(`*${aisle}*`);
-    for (const it of list) lines.push(`${it.checked ? '☑' : '☐'} ${it.label}`);
+    for (const it of list) {
+      const amount = combineQuantities(it.sources);
+      lines.push(`${it.checked ? '☑' : '☐'} ${it.label}${amount ? ` - ${amount}` : ''}`);
+    }
     lines.push('');
   }
   lines.push('— Sent from Skriti');
